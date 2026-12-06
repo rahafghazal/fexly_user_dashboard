@@ -16,11 +16,11 @@ class StorePage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const _Header(),
+            _Header(),
             Expanded(
               child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                padding:EdgeInsets.fromLTRB(16, 24, 16, 16),
+                gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 8,
                   mainAxisSpacing: 8,
@@ -30,7 +30,7 @@ class StorePage extends StatelessWidget {
                 itemBuilder: (_, i) => _ProductCard(product: storeProducts[i]),
               ),
             ),
-           const _TotalBar(),
+            _TotalBar(),
           ],
         ),
       ),

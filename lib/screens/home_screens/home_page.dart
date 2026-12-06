@@ -1,4 +1,5 @@
 
+import 'package:fixly_app/screens/home_screens/requests.dart';
 import 'package:fixly_app/screens/store/store_page.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
@@ -92,13 +93,23 @@ class _HomePageState extends State<HomePage> {
         builder: (context) => StorePage(),
       ),
     );
-  } else{ setState(() {
+  }else{if(index==1){
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => RequestPage(),
+      ),
+    );
+  } 
+  else{ setState(() {
       selectedIndex = index;
-    });}
+    }
+    );
+    }
   
   }
-},
-
+}
+      }
       ),
     );
   }

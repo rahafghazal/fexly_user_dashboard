@@ -18,10 +18,10 @@ class _LoginPageState extends State<LoginPage>{
   Widget build(BuildContext context){
     
 return Scaffold( 
-  backgroundColor: Colors.grey[200],
+  backgroundColor: Colors.white,
 
   appBar: AppBar(
-        backgroundColor: Colors.grey[200],
+        backgroundColor: Colors.white,
         foregroundColor: Color(0xFF1B4FD8),
 
         // سهم الرجوع لصفحة Welcome
@@ -31,9 +31,6 @@ return Scaffold(
             Navigator.pop(context);
           },
         ),
-
-        
-
         actions: [
           OutlinedButton.icon(
             onPressed: () {
@@ -73,15 +70,16 @@ return Scaffold(
 
     body: 
     Container(
-    color: Colors.grey[200],
+    color: Colors.white,
   width: double.infinity,
      child: SingleChildScrollView(
        child: Column(
          children: [
            Center(child: Column(
              children: [
-               SizedBox(height: 100,),
-               //Text
+               SizedBox(height: 10,),
+               Image.asset('images/Welcome_page.png',height: 200,width:200,),
+               SizedBox(height: 20,),
                Text(isArabic ? ' تسجيل الدخول' : 'Log in',textAlign: TextAlign.center,style: TextStyle(color: Color(0xFF022953),fontSize: 30,fontWeight: FontWeight.bold),),
               SizedBox(height: 10,),
               //subtitle
@@ -158,10 +156,19 @@ return Scaffold(
               ),
             ),
             
-            Padding(
-              padding: const EdgeInsets.only(left: 220),
-              child: Text(isArabic ? '  نسيت كلمة السر ؟  ' : 'Forgot password ?',style: TextStyle(color: Colors.orange,fontSize: 12,),),
-            ),
+            Align(
+  alignment: Alignment.centerRight,
+  child: Padding(
+    padding: const EdgeInsets.only(right: 25),
+    child: Text(
+      'Forgot password?',
+      style: TextStyle(
+        color: Colors.orange,
+        fontSize: 12,
+      ),
+    ),
+  ),
+),
              SizedBox(height: 10,),
               
              //signup button
@@ -211,7 +218,7 @@ return Scaffold(
             ),
             SizedBox(width: 5,),
             
-            ElevatedButton(
+            TextButton(
             
                 onPressed: () {
                   Navigator.push(
