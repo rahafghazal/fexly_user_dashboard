@@ -78,7 +78,7 @@ return Scaffold(
            Center(child: Column(
              children: [
                SizedBox(height: 10,),
-               Image.asset('images/Welcome_page.png',height: 200,width:200,),
+               Image.asset('images/Logo.png',height: 200,width:200,),
                SizedBox(height: 20,),
                Text(isArabic ? ' تسجيل الدخول' : 'Log in',textAlign: TextAlign.center,style: TextStyle(color: Color(0xFF022953),fontSize: 30,fontWeight: FontWeight.bold),),
               SizedBox(height: 10,),

@@ -2,6 +2,7 @@ import 'package:fixly_app/screens/home_screens/ai_assistant.dart';
 import 'package:fixly_app/screens/home_screens/history.dart';
 import 'package:fixly_app/screens/home_screens/home_page.dart';
 import 'package:fixly_app/screens/login_page.dart';
+import 'package:fixly_app/screens/profile/about_fixly.dart';
 import 'package:fixly_app/screens/store/store_page.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
@@ -73,8 +74,13 @@ class ProfilePage extends StatelessWidget {
               ),
               ListTile(
                 leading: Icon(Icons.error_outline,color: AppColors.orange),
-                title: Text('About Fexly',style:TextStyle(color: AppColors.orange),),
-                onTap: () => Navigator.pop(context),
+                title: Text('About Fixly',style:TextStyle(color: AppColors.orange),),
+                onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => AboutFixly(),
+            ),
+                ),
               ),
               ListTile(
                 leading: Icon(Icons.store,color: AppColors.orange),

@@ -1,3 +1,4 @@
+import 'package:fixly_app/screens/store/checkout.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'cart_controller.dart';
@@ -115,15 +116,17 @@ class CartPage extends StatelessWidget {
                         width: double.infinity,
                         height: 46,
                         child: ElevatedButton(
-                          onPressed: items.isEmpty
-                              ? null
-                              : () {
-                                  // TODO: اربطها بصفحة الدفع
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content:
-                                            Text('Proceeding to checkout...')),
-                                  );
+                  
+                                  onPressed: items.isEmpty
+    ? null
+    : () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const CheckoutPage(),
+          ),
+        );
+      
                                 },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.orange,

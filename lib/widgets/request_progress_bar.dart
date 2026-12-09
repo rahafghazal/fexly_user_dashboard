@@ -13,7 +13,7 @@ class RequestProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      children: List.generate(9, (index) {
+      children: List.generate(7, (index) {
         return Expanded(
           child: Container(
             height: 4,
