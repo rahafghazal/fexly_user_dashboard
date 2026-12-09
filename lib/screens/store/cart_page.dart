@@ -12,7 +12,6 @@ class CartPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      bottomNavigationBar: const AppBottomNav(currentIndex: 2),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: cart,

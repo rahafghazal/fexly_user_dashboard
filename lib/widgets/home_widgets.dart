@@ -1,6 +1,8 @@
 
 import 'package:fixly_app/screens/home_screens/ai_assistant.dart';
+import 'package:fixly_app/screens/home_screens/history.dart';
 import 'package:fixly_app/screens/home_screens/notification.dart';
+import 'package:fixly_app/screens/home_screens/requests.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'package:fixly_app/screens/home_screens/maintenance_model.dart';
@@ -593,20 +595,44 @@ class QuickActionsSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
-        children: const [
-          QuickActionCard(
-            title: 'My Requests',
-            icon: Icons.assignment_outlined,
-          ),
+        children:[
+        Expanded(
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const RequestPage(),
+            ),
+          );
+        },
+        child: const QuickActionCard(
+          title: 'My Requests',
+          icon: Icons.assignment_outlined,
+        ),
+      ),
+    ),
 
           SizedBox(width: 12),
 
-          QuickActionCard(
-            title: 'Maintenance History',
-            icon: Icons.history_rounded,
-          ),
-        ],
+      Expanded(
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const HistoryPage(),
+            ),
+          );
+        },
+        child: const QuickActionCard(
+          title: 'Maintenance History',
+          icon: Icons.history_rounded,
+        ),
       ),
+    ),
+  ],
+),
     );
   }
 }
