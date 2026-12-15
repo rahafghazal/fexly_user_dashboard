@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:fixly_app/screens/userDash/store/products.dart';
 
 enum RequestKind { maintenance, emergency, store }
 
@@ -12,6 +13,9 @@ class TrackedRequest {
   final RequestKind kind;
   final String amount; // مثلاً "25.00 JD" (للمتجر)
   final DateTime createdAt;
+  final Map<String, int> items; // للمتجر: id المنتج -> الكمية
+  bool stockTaken = false; // انخصم المخزون لهالطلب؟
+  int step; // المرحلة الحالية بالتتبع (0..4)
 
   TrackedRequest({
     required this.id,
@@ -21,11 +25,20 @@ class TrackedRequest {
     this.location = 'Amman, Jordan',
     this.kind = RequestKind.maintenance,
     this.amount = '',
+    this.items = const {},
+    this.step = 1,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
   bool get isEmergency => kind == RequestKind.emergency;
   bool get isStore => kind == RequestKind.store;
+
+  String get status => switch (step) {
+        <= 1 => 'Pending',
+        2 => isStore ? 'Preparing' : 'Assigned',
+        3 => isStore ? 'On the way' : 'In Progress',
+        _ => isStore ? 'Delivered' : 'Completed',
+      };
 
   /// السطر الصغير تحت العنوان
   String get subtitle => isStore
@@ -49,6 +62,22 @@ class RequestsStore extends ChangeNotifier {
     _requests.insert(0, request);
     notifyListeners();
   }
+
+  /// الشركة بتغيّر مرحلة الطلب (اليوزر بيشوف التغيير فوراً).
+  /// أول مرة بيتخطى فيها مرحلة الانتظار بينخصم المخزون.
+  /// بيرجع false إذا المخزون ما بكفي.
+  bool setStep(TrackedRequest r, int step) {
+    if (step >= 2 && !r.stockTaken) {
+      if (!storeData.canFill(r.items)) return false;
+      storeData.take(r.items);
+      r.stockTaken = true;
+    }
+    r.step = step.clamp(1, 4);
+    notifyListeners();
+    return true;
+  }
+
+  bool advance(TrackedRequest r) => setStep(r, r.step + 1);
 }
 
 final RequestsStore requestsStore = RequestsStore();

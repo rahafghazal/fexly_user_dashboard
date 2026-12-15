@@ -1,3 +1,4 @@
+import 'package:fixly_app/screens/login.dart';
 import 'package:fixly_app/screens/userDash/home_screens/home_page.dart';
 import 'package:fixly_app/screens/signup_page.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,12 @@ return Scaffold(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            Navigator.pop(context);
+           Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => LoginScreen(),
+            ),
+                    );
           },
         ),
         actions: [

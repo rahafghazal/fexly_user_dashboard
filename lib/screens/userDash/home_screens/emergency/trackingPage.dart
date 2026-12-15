@@ -28,19 +28,20 @@ const List<_Stage> _serviceStages = [
 /// [currentStep] = رقم المرحلة الحالية (0..4). الافتراضي 1 = Waiting for Technician.
 class TrackingPage extends StatelessWidget {
   final TrackedRequest request;
-  final int currentStep;
+  /// editable = true: صفحة الشركة، بتضغط على أي مرحلة لتغييرها
+  final bool editable;
 
-  const TrackingPage({super.key, required this.request, this.currentStep = 1});
+  const TrackingPage({super.key, required this.request, this.editable = false});
 
-  String get _statusLabel => switch (currentStep) {
-        <= 1 => 'Pending',
-        2 => 'Assigned',
-        3 => 'In Progress',
-        _ => 'Completed',
-      };
+  int get currentStep => request.step;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: requestsStore,
+        builder: (context, _) => _page(context),
+      );
+
+  Widget _page(BuildContext context) {
     final stages = request.isStore ? _storeStages : _serviceStages;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -75,7 +76,7 @@ class TrackingPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  _StatusChip(label: _statusLabel),
+                  _StatusChip(label: request.status),
                 ],
               ),
               const SizedBox(height: 16),
@@ -126,6 +127,16 @@ class TrackingPage extends StatelessWidget {
                           ? _StepState.current
                           : _StepState.upcoming,
                   isLast: i == stages.length - 1,
+                  onTap: editable && i >= 1
+                      ? () {
+                          if (!requestsStore.setStep(request, i)) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content:
+                                        Text('Not enough stock for this order.')));
+                          }
+                        }
+                      : null,
                   // لو المرحلة مو الحالية ولا الأولى، بنضل النص الافتراضي
                   subtitle: i == currentStep && i != 1
                       ? 'Current status'
@@ -135,6 +146,12 @@ class TrackingPage extends StatelessWidget {
                 ),
 
               const SizedBox(height: 20),
+              if (editable)
+                const Text(
+                  'Tap a stage to update the status the customer sees.',
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                )
+              else
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -213,8 +230,10 @@ class _TimelineRow extends StatelessWidget {
   final String subtitle;
   final _StepState state;
   final bool isLast;
+  final VoidCallback? onTap;
 
   const _TimelineRow({
+    this.onTap,
     required this.stage,
     required this.subtitle,
     required this.state,
@@ -265,7 +284,9 @@ class _TimelineRow extends StatelessWidget {
         ),
     };
 
-    return IntrinsicHeight(
+    return InkWell(
+      onTap: onTap,
+      child: IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -313,6 +334,7 @@ class _TimelineRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

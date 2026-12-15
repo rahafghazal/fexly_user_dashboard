@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'cart_controller.dart';
 import 'store_widgets.dart';
-import '../home_screens/emergency/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/home_screens/emergency/trackRequest.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
@@ -285,6 +285,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                     '${cart.totalPrice.toStringAsFixed(2)} JD',
                                 location: 'Amman, Jordan',
                                 kind: RequestKind.store,
+                                items: {
+                                  for (final i in cart.items)
+                                    i.product.id: i.quantity
+                                },
                               ));
 
                               showDialog(

@@ -18,7 +18,9 @@ class StorePage extends StatelessWidget {
           children: [
             _Header(),
             Expanded(
-              child: GridView.builder(
+              child: ListenableBuilder(
+                listenable: storeData,
+                builder: (context, _) => GridView.builder(
                 padding:EdgeInsets.fromLTRB(16, 24, 16, 16),
                 gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
@@ -28,6 +30,7 @@ class StorePage extends StatelessWidget {
                 ),
                 itemCount: storeProducts.length,
                 itemBuilder: (_, i) => _ProductCard(product: storeProducts[i]),
+              ),
               ),
             ),
             _TotalBar(),
@@ -165,20 +168,24 @@ class _ProductCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${product.price.toStringAsFixed(0)} $kCurrency',
+                product.stock > 0
+                    ? '${product.price.toStringAsFixed(0)} $kCurrency'
+                    : 'Out of stock',
                 style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary),
               ),
               InkWell(
-                onTap: () => cart.add(product),
+                onTap: product.stock > 0 ? () => cart.add(product) : null,
                 customBorder: const CircleBorder(),
                 child: Container(
                   width: 26,
                   height: 26,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryDark,
+                  decoration: BoxDecoration(
+                    color: product.stock > 0
+                        ? AppColors.primaryDark
+                        : AppColors.textSecondary,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.add, color: Colors.white, size: 16),

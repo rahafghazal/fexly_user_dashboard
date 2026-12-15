@@ -106,8 +106,8 @@ class _RequestCard extends StatelessWidget {
                               fontSize: 12, color: AppColors.textSecondary)),
                       Text(_details, style: const TextStyle(fontSize: 12)),
                       const SizedBox(height: 4),
-                      const Text('Pending',
-                          style: TextStyle(
+                      Text(request.status,
+                          style: const TextStyle(
                               fontSize: 12, color: AppColors.orange)),
                     ],
                   ),
