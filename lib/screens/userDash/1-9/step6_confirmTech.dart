@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'step_widgets.dart';
 
 class Step7ConfirmTechnician extends StatelessWidget {
-   final String service;
+   final String service, technician;
     const Step7ConfirmTechnician({super.key,
-    required this.service});
+    required this.service,
+    required this.technician});
  @override
   Widget build(BuildContext context)=>
   Column(
@@ -16,12 +17,12 @@ class Step7ConfirmTechnician extends StatelessWidget {
         contentPadding:EdgeInsets.zero,
         leading:CircleAvatar(
           child:Icon(Icons.person)),
-          title:Text('Omar Khalil'),
-          subtitle:Text('Verified Technician · ★ 4.8')),
+          title:Text(technician),
+          subtitle:Text('Verified Technician · ★ 4.9')),
             SizedBox(height:16),
           stepCard([
             stepRow('Service',service),
-            stepRow('Technician','Omar Khalil'),
+            stepRow('Technician',technician),
             stepRow('Date & time','To be confirmed')]
             )
             ]

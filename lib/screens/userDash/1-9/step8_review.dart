@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'step_widgets.dart';
 
 class Step9ReviewRequest extends StatelessWidget {
-    final String service,problem;
+    final String service,problem,technician;
     const Step9ReviewRequest({super.key,
     required this.service,
-    required this.problem});
+    required this.problem,
+    required this.technician});
   @override 
   Widget build(BuildContext context)=> 
   SingleChildScrollView(
@@ -18,7 +19,7 @@ class Step9ReviewRequest extends StatelessWidget {
         stepRow('Service',service),
         stepRow('Description',problem.isEmpty?'Not provided':problem),
         stepRow('Location','Amman, Jordan'),
-        stepRow('Technician','Omar Khalil'),
+        stepRow('Technician',technician),
         stepRow('Estimated price','25.00 JOD')]),
         SizedBox(height:14),
         stepInfo('Please check your information before submitting the request.') ]

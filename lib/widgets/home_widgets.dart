@@ -1,5 +1,6 @@
 
 import 'package:fixly_app/screens/home_screens/ai_assistant.dart';
+import 'package:fixly_app/screens/home_screens/emergency/emergency_page.dart';
 import 'package:fixly_app/screens/home_screens/history.dart';
 import 'package:fixly_app/screens/home_screens/notification.dart';
 import 'package:fixly_app/screens/home_screens/requests.dart';
@@ -390,7 +391,12 @@ class EmergencySection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Container(
+      child: GestureDetector(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const EmergencyPage()),
+        ),
+        child: Container(
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
           color: AppColors.lightPink,
@@ -450,6 +456,7 @@ class EmergencySection extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'step_widgets.dart';
 
 class Step8EstimatedPrice extends StatelessWidget {
-   final String service;
+   final String service, technician;
     const Step8EstimatedPrice({super.key,
-    required this.service});
+    required this.service,
+    required this.technician});
 
  @override
   Widget build(BuildContext context)=>
@@ -21,7 +22,7 @@ class Step8EstimatedPrice extends StatelessWidget {
             SizedBox(height:28),
           stepCard([
             stepRow('Service',service),
-            stepRow('Technician','Omar Khalil')]),
+            stepRow('Technician',technician)]),
               SizedBox(height:16),
             stepInfo('This is an estimate. The final price may change after the technician checks the problem.')]
             );

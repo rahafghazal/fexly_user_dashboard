@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'cart_controller.dart';
 import 'store_widgets.dart';
+import '../home_screens/emergency/trackRequest.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
@@ -271,6 +272,20 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       onPressed: cart.isEmpty
                           ? null
                           : () {
+                              final count = cart.totalItems;
+                              final names = cart.items
+                                  .map((i) => i.product.name)
+                                  .join(', ');
+                              requestsStore.add(TrackedRequest(
+                                id: TrackedRequest.nextId(),
+                                service: 'Store Order',
+                                description:
+                                    '$count item${count == 1 ? '' : 's'}: $names',
+                                amount:
+                                    '${cart.totalPrice.toStringAsFixed(2)} JD',
+                                location: 'Amman, Jordan',
+                                kind: RequestKind.store,
+                              ));
 
                               showDialog(
                                 context: context,
