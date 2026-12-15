@@ -1,0 +1,416 @@
+import 'package:flutter/material.dart';
+
+import 'homeTech.dart';
+import '2requests_screen.dart';
+import '7notification.dart';
+import '9verification_document.dart';
+import '11change_password.dart';
+import '12contact.dart'; //
+import '13aboutfixly.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() {
+    return _ProfileScreenState();
+  }
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  String email = 'ahmad.ahmad@fixly.jo';
+  String phone = '+962 79 744 2210';
+  String specialization = 'Plumbing and water heaters';
+  String location = 'Amman';
+
+  String verificationStatus = 'Not Submitted';
+
+  void showPlaceholderMessage(String title) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('$title — soon')));
+  }
+
+  Future<void> openVerificationDocument() async {
+    final String? updatedStatus = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            VerificationDocumentScreen(initialStatus: verificationStatus),
+      ),
+    );
+
+    if (updatedStatus != null && mounted) {
+      setState(() {
+        verificationStatus = updatedStatus;
+      });
+    }
+  }
+
+  void openChangePassword() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
+    );
+  }
+
+  void openContactSupport() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ContactSupportScreen()),
+    );
+  }
+
+  void openAboutFixly() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AboutFixlyScreen()),
+    );
+  }
+
+  void showVerificationStatusDialog() {
+    String message;
+
+    if (verificationStatus == 'Submitted') {
+      message = 'Your document has been submitted and is awaiting review by Fixly administration.';
+    } else if (verificationStatus == 'Verified') {
+      message = 'Your account has been verified by Fixly administration.';
+    } else {
+      message = 'You have not submitted your verification document yet.';
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Verification Status'),
+        content: Text('Status: $verificationStatus\n\n$message'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> editProfileDialog() async {
+    final emailController = TextEditingController(text: email);
+    final phoneController = TextEditingController(text: phone);
+    final specController = TextEditingController(text: specialization);
+    final locationController = TextEditingController(text: location);
+
+    final bool? saved = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Edit Profile'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: emailController,
+                  decoration: const InputDecoration(labelText: 'Email'),
+                ),
+                TextField(
+                  controller: phoneController,
+                  decoration: const InputDecoration(labelText: 'Phone'),
+                ),
+                TextField(
+                  controller: specController,
+                  decoration: const InputDecoration(
+                    labelText: 'Specialization',
+                  ),
+                ),
+                TextField(
+                  controller: locationController,
+                  decoration: const InputDecoration(labelText: 'Location'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (saved == true && mounted) {
+      setState(() {
+        email = emailController.text.trim().isEmpty
+            ? email
+            : emailController.text.trim();
+        phone = phoneController.text.trim().isEmpty
+            ? phone
+            : phoneController.text.trim();
+        specialization = specController.text.trim().isEmpty
+            ? specialization
+            : specController.text.trim();
+        location = locationController.text.trim().isEmpty
+            ? location
+            : locationController.text.trim();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: background,
+      bottomNavigationBar: bottomBar(),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(14),
+          children: [
+            topHeaderCard(),
+            const SizedBox(height: 14),
+            infoCard(),
+            const SizedBox(height: 14),
+            actionsCard(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget topHeaderCard() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          const Text(
+            'Profile',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF18354F),
+            ),
+          ),
+          const Spacer(),
+          InkWell(
+            onTap: () => showPlaceholderMessage('Log out'),
+            child: Row(
+              children: const [
+                Text(
+                  'Log out',
+                  style: TextStyle(
+                    color: red,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+                SizedBox(width: 6),
+                Icon(Icons.logout, color: red, size: 18),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget infoCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 42,
+            backgroundColor: const Color(0xFFD8E7FF),
+            child: const Icon(Icons.person, color: blue, size: 46),
+          ),
+          const SizedBox(height: 16),
+          infoRow('Email', email),
+          const Divider(height: 18),
+          infoRow('Phone', phone),
+          const Divider(height: 18),
+          infoRow('Specialization', specialization),
+          const Divider(height: 18),
+          infoRow('Location', location),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: ElevatedButton.icon(
+              onPressed: editProfileDialog,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: blue,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              icon: const Icon(Icons.edit_square, size: 18),
+              label: const Text('Edit Profile'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget infoRow(String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 105,
+          child: Text(label, style: const TextStyle(fontSize: 12, color: grey)),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF18354F),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget actionsCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          actionTile(
+            Icons.description_outlined,
+            'Submit Verification Documents',
+            openVerificationDocument,
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.verified_outlined, color: blue, size: 22),
+            title: const Text(
+              'Verification Status',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF18354F),
+              ),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  verificationStatus,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color:
+                        verificationStatus == 'Submitted' ||
+                            verificationStatus == 'Verified'
+                        ? green
+                        : grey,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.arrow_forward,
+                  color: Color(0xFF18354F),
+                  size: 18,
+                ),
+              ],
+            ),
+            onTap: showVerificationStatusDialog,
+          ),
+          const Divider(height: 1),
+          actionTile(Icons.lock_outline, 'Change Password', openChangePassword),
+          const Divider(height: 1),
+          actionTile(
+            Icons.support_agent,
+            'Contact Support',
+            openContactSupport,
+          ),
+          const Divider(height: 1),
+          actionTile(Icons.info_outline, 'About Fixly', openAboutFixly),
+        ],
+      ),
+    );
+  }
+
+  Widget actionTile(IconData icon, String title, VoidCallback onTap) {
+    return ListTile(
+      leading: Icon(icon, color: blue, size: 22),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF18354F),
+        ),
+      ),
+      trailing: const Icon(
+        Icons.arrow_forward,
+        color: Color(0xFF18354F),
+        size: 18,
+      ),
+      onTap: onTap,
+    );
+  }
+
+  Widget bottomBar() {
+    return NavigationBar(
+      backgroundColor: Colors.white,
+      selectedIndex: 3,
+      onDestinationSelected: (index) {
+        if (index == 0) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const HomeScreen()),
+          );
+        } else if (index == 1) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => RequestsScreen(requests: const []),
+            ),
+          );
+        } else if (index == 2) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+          );
+        }
+      },
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+        NavigationDestination(
+          icon: Icon(Icons.assignment_outlined),
+          label: 'Requests',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.notifications_none),
+          label: 'Notification',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person_outline, color: blue),
+          label: 'Profile',
+        ),
+      ],
+    );
+  }
+}

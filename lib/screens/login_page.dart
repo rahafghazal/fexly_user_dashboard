@@ -29,7 +29,7 @@ return Scaffold(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-           Navigator.push(
+            Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => LoginScreen(),
