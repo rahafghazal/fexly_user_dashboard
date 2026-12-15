@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
-import 'package:fixly_app/screens/home_screens/emergency/technicians.dart';
+import 'package:fixly_app/screens/userDash/home_screens/emergency/technicians.dart';
 
 
 const List<String> emergencyServiceTypes = [

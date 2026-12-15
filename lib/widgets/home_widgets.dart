@@ -1,12 +1,12 @@
 
-import 'package:fixly_app/screens/home_screens/ai_assistant.dart';
-import 'package:fixly_app/screens/home_screens/emergency/emergency_page.dart';
-import 'package:fixly_app/screens/home_screens/history.dart';
-import 'package:fixly_app/screens/home_screens/notification.dart';
-import 'package:fixly_app/screens/home_screens/requests.dart';
+import 'package:fixly_app/screens/userDash/home_screens/ai_assistant.dart';
+import 'package:fixly_app/screens/userDash/home_screens/emergency/emergency_page.dart';
+import 'package:fixly_app/screens/userDash/home_screens/history.dart';
+import 'package:fixly_app/screens/userDash/home_screens/notification.dart';
+import 'package:fixly_app/screens/userDash/home_screens/requests.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
-import 'package:fixly_app/screens/home_screens/maintenance_model.dart';
+import 'package:fixly_app/screens/userDash/home_screens/maintenance_model.dart';
 import 'package:flutter/rendering.dart';
 
 

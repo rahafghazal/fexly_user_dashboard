@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
-import 'package:fixly_app/screens/1-9/step_widgets.dart';
-import 'package:fixly_app/screens/1-9/confirmation.dart';
-import 'package:fixly_app/screens/home_screens/emergency/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/1-9/step_widgets.dart';
+import 'package:fixly_app/screens/userDash/1-9/confirmation.dart';
+import 'package:fixly_app/screens/userDash/home_screens/emergency/trackRequest.dart';
 
 const List<String> _emergencyTechnicians = [
   'Mohammad Ali',

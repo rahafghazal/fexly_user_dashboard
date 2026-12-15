@@ -1,4 +1,4 @@
-import 'package:fixly_app/screens/home_screens/home_page.dart';
+import 'package:fixly_app/screens/userDash/home_screens/home_page.dart';
 import 'package:fixly_app/screens/signup_page.dart';
 import 'package:flutter/material.dart';
 

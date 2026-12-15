@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 //import 'package:fixly_app/screens/home_screens/service_details_page.dart';
-import 'package:fixly_app/screens/1-9/service_details_page.dart';
+import 'package:fixly_app/screens/userDash/1-9/service_details_page.dart';
 
 class MaintenanceService {
   final String title;

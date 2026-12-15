@@ -1,13 +1,13 @@
-import 'package:fixly_app/screens/home_screens/ai_assistant.dart';
-import 'package:fixly_app/screens/home_screens/history.dart';
-import 'package:fixly_app/screens/home_screens/home_page.dart';
+import 'package:fixly_app/screens/userDash/home_screens/ai_assistant.dart';
+import 'package:fixly_app/screens/userDash/home_screens/history.dart';
+import 'package:fixly_app/screens/userDash/home_screens/home_page.dart';
 import 'package:fixly_app/screens/login_page.dart';
-import 'package:fixly_app/screens/profile/about_fixly.dart';
-import 'package:fixly_app/screens/store/store_page.dart';
+import 'package:fixly_app/screens/userDash/profile/about_fixly.dart';
+import 'package:fixly_app/screens/userDash/store/store_page.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:fixly_app/screens/home_screens/requests.dart';
+import 'package:fixly_app/screens/userDash/home_screens/requests.dart';
 class ProfilePage extends StatelessWidget {
   const new({super.key});
 

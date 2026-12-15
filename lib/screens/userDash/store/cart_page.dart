@@ -1,4 +1,4 @@
-import 'package:fixly_app/screens/store/checkout.dart';
+import 'package:fixly_app/screens/userDash/store/checkout.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'cart_controller.dart';

@@ -1,6 +1,6 @@
 
-import 'package:fixly_app/screens/home_screens/requests.dart';
-import 'package:fixly_app/screens/store/store_page.dart';
+import 'package:fixly_app/screens/userDash/home_screens/requests.dart';
+import 'package:fixly_app/screens/userDash/store/store_page.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'package:fixly_app/widgets/home_widgets.dart';
