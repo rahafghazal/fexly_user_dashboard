@@ -1,3 +1,4 @@
+import 'package:fixly_app/screens/userDash/home_screens/location_picker_page.dart';
 import 'package:flutter/material.dart';
 import 'step_widgets.dart';
 
@@ -18,7 +19,7 @@ class Step9ReviewRequest extends StatelessWidget {
       stepCard([
         stepRow('Service',service),
         stepRow('Description',problem.isEmpty?'Not provided':problem),
-        stepRow('Location','Amman, Jordan'),
+        stepRow('Location',LocationSelection.selectedLocation.value?.address ?? 'Not selected'),
         stepRow('Technician',technician),
         stepRow('Estimated price','25.00 JOD')]),
         SizedBox(height:14),

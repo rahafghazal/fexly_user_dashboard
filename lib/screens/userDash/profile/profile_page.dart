@@ -1,6 +1,7 @@
 import 'package:fixly_app/screens/userDash/home_screens/ai_assistant.dart';
 import 'package:fixly_app/screens/userDash/home_screens/history.dart';
 import 'package:fixly_app/screens/userDash/home_screens/home_page.dart';
+import 'package:fixly_app/screens/userDash/profile/ratings.dart';
 import 'package:fixly_app/screens/login_page.dart';
 import 'package:fixly_app/screens/userDash/profile/about_fixly.dart';
 import 'package:fixly_app/screens/userDash/store/store_page.dart';
@@ -8,11 +9,192 @@ import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:fixly_app/screens/userDash/home_screens/requests.dart';
+/// بيانات اليوزر — مشتركة، فأي تعديل بيبين فوراً.
+class UserProfile extends ChangeNotifier {
+  String name = 'Rahaf Ghazal';
+  String phone = '0790766080';
+  String email = 'RahafGhazal@gmail.com';
+  int rating = 5; // من 1 إلى 5
+
+  void update({
+    required String name,
+    required String phone,
+    required String email,
+  }) {
+    this.name = name;
+    this.phone = phone;
+    this.email = email;
+    notifyListeners();
+  }
+}
+
+final UserProfile userProfile = UserProfile();
+
+/// بتفتح ورقة تعديل البروفايل (اسم، تلفون، إيميل).
+Future<void> showEditProfileSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => const _EditProfileSheet(),
+  );
+}
+
+class _EditProfileSheet extends StatefulWidget {
+  const _EditProfileSheet();
+
+  @override
+  State<_EditProfileSheet> createState() => _EditProfileSheetState();
+}
+
+class _EditProfileSheetState extends State<_EditProfileSheet> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: userProfile.name.trim());
+  late final _phone = TextEditingController(text: userProfile.phone);
+  late final _email = TextEditingController(text: userProfile.email);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+    userProfile.update(
+      name: _name.text.trim(),
+      phone: _phone.text.replaceAll(RegExp(r'[\s\-]'), ''),
+      email: _email.text.trim(),
+    );
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Profile updated')),
+    );
+  }
+
+  InputDecoration _dec(String label, IconData icon) => InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: AppColors.textSecondary),
+        filled: true,
+        fillColor: AppColors.background,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        20,
+        20,
+        20 + MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Edit Profile',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _name,
+                textCapitalization: TextCapitalization.words,
+                decoration: _dec('Name', Icons.person),
+                validator: (v) =>
+                    (v == null || v.trim().length < 2) ? 'Enter your name' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                decoration: _dec('Phone', Icons.phone),
+                validator: (v) {
+                  final c = (v ?? '').replaceAll(RegExp(r'[\s\-]'), '');
+                  return RegExp(r'^07[789]\d{7}$').hasMatch(c)
+                      ? null
+                      : 'Enter a valid Jordanian number (07XXXXXXXX)';
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: _dec('Email', Icons.mail),
+                validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch((v ?? '').trim())
+                    ? null
+                    : 'Enter a valid email',
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 46),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _save,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 46),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: const Text('Save',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class ProfilePage extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: userProfile,
+      builder: (context, _) => _scaffold(context),
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
     return Scaffold(
     backgroundColor: AppColors.background,
       appBar:AppBar(
@@ -64,6 +246,16 @@ class ProfilePage extends StatelessWidget {
             context,
             MaterialPageRoute(
               builder: (context) => HistoryPage(),
+            ),
+                ),
+              ),
+              ListTile(
+                leading: Icon(Icons.star_rate_rounded,color: AppColors.orange),
+                title: Text('Ratings',style:TextStyle(color: AppColors.orange),),
+                onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const RatingsPage(),
             ),
                 ),
               ),
@@ -164,12 +356,34 @@ Column(
                 fit: BoxFit.cover,
                 ),
                   ),       
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (int i = 1; i <= 5; i++)
+                    Icon(
+                      i <= userProfile.rating
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      color: AppColors.orange,
+                      size: 26,
+                    ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${userProfile.rating}.0',
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 10),
-              itemProfile('Name', 'Rahaf Ghazal ', Icons.person),
+              itemProfile('Name', userProfile.name, Icons.person),
               const SizedBox(height: 10),
-              itemProfile('Phone', '0790766080', Icons.phone),
+              itemProfile('Phone', userProfile.phone, Icons.phone),
               const SizedBox(height: 10),
-              itemProfile('Email', 'RahafGhazal@gmail.com',Icons.mail),
+              itemProfile('Email', userProfile.email, Icons.mail),
               const SizedBox(height: 10,),
             itemProfile(
   'My Requests',
@@ -206,7 +420,7 @@ const SizedBox(height: 15),
 SizedBox(
   width: 200,
   child: ElevatedButton(
-    onPressed: () {},
+    onPressed: () => showEditProfileSheet(context),
     style: ElevatedButton.styleFrom(
       padding: const EdgeInsets.all(15),
       backgroundColor: Colors.white,

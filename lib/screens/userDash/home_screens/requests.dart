@@ -1,5 +1,5 @@
-import 'package:fixly_app/screens/userDash/home_screens/emergency/trackRequest.dart';
-import 'package:fixly_app/screens/userDash/home_screens/emergency/trackingPage.dart';
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/home_screens/trackingPage.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'package:flutter/material.dart';
 

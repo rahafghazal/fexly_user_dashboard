@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
-import 'package:fixly_app/screens/userDash/home_screens/emergency/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
 
 class _Stage {
   final String title;
@@ -121,7 +121,9 @@ class TrackingPage extends StatelessWidget {
               for (var i = 0; i < stages.length; i++)
                 _TimelineRow(
                   stage: stages[i],
-                  state: i < currentStep
+                  // لما الطلب يوصل آخر مرحلة (Delivered / Completed) بيعتبر منتهي،
+                  // فآخر مرحلة بتصير ✓ مش ساعة
+                  state: (i < currentStep || currentStep >= stages.length - 1)
                       ? _StepState.done
                       : i == currentStep
                           ? _StepState.current
@@ -137,11 +139,10 @@ class TrackingPage extends StatelessWidget {
                           }
                         }
                       : null,
-                  // لو المرحلة مو الحالية ولا الأولى، بنضل النص الافتراضي
-                  subtitle: i == currentStep && i != 1
-                      ? 'Current status'
-                      : i < currentStep && i != 0
-                          ? 'Done'
+                  subtitle: (i < currentStep || currentStep >= stages.length - 1)
+                      ? (i == 0 ? stages[i].subtitle : 'Done')
+                      : i == currentStep && i != 1
+                          ? 'Current status'
                           : stages[i].subtitle,
                 ),
 

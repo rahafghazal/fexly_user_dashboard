@@ -1,6 +1,6 @@
 
 import 'package:fixly_app/screens/userDash/home_screens/ai_assistant.dart';
-import 'package:fixly_app/screens/userDash/home_screens/emergency/emergency_page.dart';
+import 'package:fixly_app/screens/userDash/home_screens/emergency/emergency_contact_page.dart';
 import 'package:fixly_app/screens/userDash/home_screens/history.dart';
 import 'package:fixly_app/screens/userDash/home_screens/notification.dart';
 import 'package:fixly_app/screens/userDash/home_screens/requests.dart';
@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'package:fixly_app/screens/userDash/home_screens/maintenance_model.dart';
 import 'package:flutter/rendering.dart';
+import 'package:fixly_app/screens/userDash/home_screens/location_picker_page.dart';
 
 
 class HomeHeader extends StatelessWidget {
@@ -16,33 +17,35 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            Text(
-              'Flexy',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 37,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -1,
-              ),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text(
+            'Flexy',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 37,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -1,
             ),
-            SizedBox(width: 188,),
-            IconButton(onPressed: (){Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => NotificationPage(),
-              ),
-                      );}, icon:Icon(
-                  Icons.notifications_none_rounded,
-                  color: AppColors.textPrimary,
-                  size: 27,
-                ),),
-          ],
-        ),
+          ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => NotificationPage(),
+                ),
+              );
+            },
+            icon: const Icon(
+              Icons.notifications_none_rounded,
+              color: AppColors.textPrimary,
+              size: 27,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -54,51 +57,78 @@ class WelcomeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                Text(
-                  //👋
-                  'Welcome !',
-                  style: TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                SizedBox(width: 99,),
-                  Icon(
-              Icons.location_on_outlined,
-              color: AppColors.textPrimary,
-              size: 20,
-            ),
-            
-              SizedBox(width: 5),
-            
-              Text(
-              'Your Location',
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: SizedBox(
+        width: double.infinity,
+        child: Row(
+          children: [
+            const Text(
+              'Welcome !',
               style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+                fontSize: 25,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
               ),
             ),
-            
-              SizedBox(width: 12),
-              ],
+            const Spacer(),
+            ValueListenableBuilder<SelectedLocation?>(
+              valueListenable: LocationSelection.selectedLocation,
+              builder: (context, selectedLocation, child) {
+                final locationLabel = selectedLocation?.address ?? 'Your Location';
+                return InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const LocationPickerPage(),
+                      ),
+                    );
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          color: AppColors.textPrimary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 5),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 145),
+                          child: Text(
+                            locationLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 16,
+                          color: AppColors.textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
+
 // SECTION TITLE
 class SectionTitle extends StatelessWidget {
   final String title;
@@ -394,7 +424,7 @@ class EmergencySection extends StatelessWidget {
       child: GestureDetector(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const EmergencyPage()),
+          MaterialPageRoute(builder: (_) => const EmergencyContactsPage()),
         ),
         child: Container(
         padding: const EdgeInsets.all(17),
@@ -461,82 +491,6 @@ class EmergencySection extends StatelessWidget {
     );
   }
 }
-/*
-// --------------------------------------------------
-// MOBILE WORKSHOP
-// --------------------------------------------------
-
-class MobileWorkshopSection extends StatelessWidget {
-  const MobileWorkshopSection({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: AppColors.lightBlue,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: const Icon(
-                Icons.local_shipping_rounded,
-                color: AppColors.primary,
-                size: 29,
-              ),
-            ),
-
-            const SizedBox(width: 14),
-
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Mobile Workshop',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                      fontSize: 15,
-                    ),
-                  ),
-
-                  SizedBox(height: 5),
-
-                  Text(
-                    'Professional service at your doorstep.',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 15,
-              color: AppColors.primary,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}*/
-
 // --------------------------------------------------
 // QUICK ACTION CARD
 // --------------------------------------------------

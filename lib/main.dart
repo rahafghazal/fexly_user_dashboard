@@ -1,3 +1,4 @@
+import 'package:fixly_app/screens/adminDash/homeAdmin.dart';
 import 'package:fixly_app/screens/techDash/homeTech.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/screens/login.dart';
@@ -18,7 +19,8 @@ class MyApp extends StatelessWidget {
       ),
       home: 
       //const LoginScreen(),   //User
-      const HomeScreen(),   //Technical
+      //const HomeScreen(),   //Technical
+      const AdminHomePage(),  //Admin
     );
   }
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'package:fixly_app/screens/userDash/store/products.dart';
-import 'package:fixly_app/screens/userDash/home_screens/emergency/trackRequest.dart';
-import 'package:fixly_app/screens/userDash/home_screens/emergency/trackingPage.dart';
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/home_screens/trackingPage.dart';
 
 class CompanyDashboard extends StatefulWidget {
   const CompanyDashboard({super.key});

@@ -1,5 +1,7 @@
+import 'package:fixly_app/screens/userDash/home_screens/location_picker_page.dart';
 import 'package:flutter/material.dart';
-
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'homeTech.dart';
 import '2requests_screen.dart';
 import '7notification.dart';
@@ -22,6 +24,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String phone = '+962 79 744 2210';
   String specialization = 'Plumbing and water heaters';
   String location = 'Amman';
+  SelectedLocation? techLocation; // الموقع اللي اختاره الفني على الخريطة
 
   String verificationStatus = 'Not Submitted';
 
@@ -97,11 +100,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final emailController = TextEditingController(text: email);
     final phoneController = TextEditingController(text: phone);
     final specController = TextEditingController(text: specialization);
-    final locationController = TextEditingController(text: location);
+    SelectedLocation? pickedLocation = techLocation;
 
     final bool? saved = await showDialog<bool>(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
+        return StatefulBuilder(builder: (context, setDialogState) {
         return AlertDialog(
           title: const Text('Edit Profile'),
           content: SingleChildScrollView(
@@ -122,9 +126,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     labelText: 'Specialization',
                   ),
                 ),
-                TextField(
-                  controller: locationController,
-                  decoration: const InputDecoration(labelText: 'Location'),
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Location',
+                      style: TextStyle(fontSize: 12, color: grey)),
+                ),
+                const SizedBox(height: 6),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final result = await Navigator.push<SelectedLocation>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const LocationPickerPage(
+                            updateSharedSelection: false),
+                      ),
+                    );
+                    if (result != null) {
+                      setDialogState(() => pickedLocation = result);
+                    }
+                  },
+                  icon: const Icon(Icons.map_outlined),
+                  label: Text(
+                    pickedLocation?.address ??
+                        (location.isEmpty ? 'Choose location on map' : location),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -140,6 +168,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ],
         );
+        });
       },
     );
 
@@ -154,9 +183,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         specialization = specController.text.trim().isEmpty
             ? specialization
             : specController.text.trim();
-        location = locationController.text.trim().isEmpty
-            ? location
-            : locationController.text.trim();
+        if (pickedLocation != null) {
+          techLocation = pickedLocation;
+          location = pickedLocation!.address;
+        }
       });
     }
   }
@@ -243,6 +273,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           infoRow('Specialization', specialization),
           const Divider(height: 18),
           infoRow('Location', location),
+          if (techLocation != null) ...[
+            const SizedBox(height: 10),
+            locationPreview(techLocation!),
+          ],
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
@@ -261,6 +295,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// خريطة صغيرة بدون تفاعل لموقع الفني. الكبس عليها بيفتح التعديل.
+  Widget locationPreview(SelectedLocation l) {
+    final point = LatLng(l.latitude, l.longitude);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: 130,
+        width: double.infinity,
+        child: Stack(
+          children: [
+            FlutterMap(
+              key: ValueKey('${l.latitude},${l.longitude}'),
+              options: MapOptions(
+                initialCenter: point,
+                initialZoom: 15,
+                interactionOptions:
+                    const InteractionOptions(flags: InteractiveFlag.none),
+              ),
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.example.fixly_app',
+                ),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: point,
+                      width: 40,
+                      height: 40,
+                      child: const Icon(Icons.location_pin,
+                          color: red, size: 38),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            Positioned.fill(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(onTap: editProfileDialog),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

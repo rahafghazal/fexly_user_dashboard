@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'cart_controller.dart';
 import 'store_widgets.dart';
-import 'package:fixly_app/screens/userDash/home_screens/emergency/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});

@@ -9,7 +9,8 @@ import 'step6_confirmTech.dart';
 import 'step7_esPrice.dart';
 import 'step8_review.dart';
 import 'confirmation.dart';
-import '../home_screens/emergency/trackRequest.dart';
+import '../home_screens/location_picker_page.dart';
+import '../home_screens/trackRequest.dart';
 
 const List<String> availableTechnicians = [
   'Mohammad Ali',
@@ -41,6 +42,7 @@ class RequestStepPage extends StatefulWidget {
 
 class _RequestStepPageState extends State<RequestStepPage> {
   late String _technician = widget.technician;
+  bool _hasMedia = false; // الخطوة 2: اليوزر اختار صور/فيديو؟
 
   int get step => widget.step;
 
@@ -70,6 +72,8 @@ class _RequestStepPageState extends State<RequestStepPage> {
         service: widget.service.title,
         description: widget.problem,
         technician: _technician,
+        location: LocationSelection.selectedLocation.value?.address ??
+            'Amman, Jordan',
       );
       requestsStore.add(request);
       Navigator.push(
@@ -97,7 +101,9 @@ class _RequestStepPageState extends State<RequestStepPage> {
   Widget content() {
     switch (step) {
       case 2:
-        return Step2UploadPhotos();
+        return Step2UploadPhotos(
+          onChanged: (media) => setState(() => _hasMedia = media.isNotEmpty),
+        );
       case 3:
         return Step4ServiceLocation();
       case 4:
@@ -148,19 +154,34 @@ class _RequestStepPageState extends State<RequestStepPage> {
                 const SizedBox(height: 22),
                 Expanded(child: content()),
                 const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white),
-                    onPressed: () => next(context),
-                    child: Text(step == 7
-                        ? 'Submit Maintenance Request →'
-                        : 'Continue →'),
+                ValueListenableBuilder<SelectedLocation?>(
+                  valueListenable: LocationSelection.selectedLocation,
+                  builder: (context, location, _) => SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white),
+                      // الخطوة 2: Continue بس بعد ما يختار ملف، غير هيك Skip
+                      // الخطوة 3: لازم يختار موقع
+                      onPressed: ((step == 2 && !_hasMedia) ||
+                              (step == 3 && location == null))
+                          ? null
+                          : () => next(context),
+                      child: Text(step == 7
+                          ? 'Submit Maintenance Request →'
+                          : 'Continue →'),
+                    ),
                   ),
                 ),
+                if (step == 2 && !_hasMedia)
+                  Center(
+                    child: TextButton(
+                      onPressed: () => next(context),
+                      child: const Text('Skip'),
+                    ),
+                  ),
               ],
             ),
           ),
