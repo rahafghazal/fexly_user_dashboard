@@ -20,6 +20,10 @@ class TrackedRequest {
 
   String? flag; // 'On Hold' أو 'Cancelled' من الفني
   DateTime? flagTime;
+  bool cancelledByUser = false; // بتختفي من عند الفني
+
+  /// الإلغاء مسموح لطلب الصيانة طالما لسا Pending.
+  bool get canCancel => !isStore && flag == null && step <= 1;
 
   TrackedRequest({
     required this.id,
@@ -97,6 +101,12 @@ class RequestsStore extends ChangeNotifier {
         r.flagTime = DateTime.now();
         notifyListeners();
     }
+  }
+
+  void cancelByUser(TrackedRequest r) {
+    if (!r.canCancel) return;
+    r.cancelledByUser = true;
+    setTechStatus(r, 'Cancelled');
   }
 
   bool advance(TrackedRequest r) => setStep(r, r.step + 1);

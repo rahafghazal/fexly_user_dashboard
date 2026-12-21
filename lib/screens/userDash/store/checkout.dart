@@ -14,7 +14,7 @@ class CheckoutPage extends StatefulWidget {
 
 class _CheckoutPageState extends State<CheckoutPage> {
 
-  String paymentMethod = 'Cash on Delivery';
+  final String paymentMethod = 'Cash on Delivery';
 
   @override
   Widget build(BuildContext context) {
@@ -124,40 +124,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: AppColors.border),
                         ),
-                        child: Column(
-                          children: [
-
-                            RadioListTile<String>(
-                              title: const Text(
-                                'Cash on Delivery',
-                                style: TextStyle(fontSize: 13),
-                              ),
-                              value: 'Cash on Delivery',
-                              groupValue: paymentMethod,
-                              activeColor: AppColors.orange,
-                              onChanged: (value) {
-                                setState(() {
-                                  paymentMethod = value!;
-                                });
-                              },
-                            ),
-
-                            RadioListTile<String>(
-                              title: const Text(
-                                'Credit Card',
-                                style: TextStyle(fontSize: 13),
-                              ),
-                              value: 'Credit Card',
-                              groupValue: paymentMethod,
-                              activeColor: AppColors.orange,
-                              onChanged: (value) {
-                                setState(() {
-                                  paymentMethod = value!;
-                                });
-                              },
-                            ),
-
-                          ],
+                        child: const ListTile(
+                          leading: Icon(Icons.payments_outlined,
+                              color: AppColors.orange),
+                          title: Text(
+                            'Cash on Delivery',
+                            style: TextStyle(fontSize: 13),
+                          ),
                         ),
                       ),
 

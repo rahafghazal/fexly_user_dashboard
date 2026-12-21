@@ -134,8 +134,9 @@ final List<Request> _techRequests = [
 
 /// طلبات الصيانة اللي عملها اليوزر + البيانات التجريبية.
 List<Request> get techRequests {
+  _techRequests.removeWhere((t) => t.source?.cancelledByUser ?? false);
   for (final r in requestsStore.requests.reversed) {
-    if (r.isStore || _techRequests.any((t) => t.id == r.id)) continue;
+    if (r.isStore || r.cancelledByUser || _techRequests.any((t) => t.id == r.id)) continue;
     _techRequests.insert(
       0,
       Request(

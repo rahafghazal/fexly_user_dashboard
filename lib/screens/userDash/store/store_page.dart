@@ -5,8 +5,19 @@ import 'cart_page.dart';
 import 'store_widgets.dart';
 import 'products.dart';
 
-class StorePage extends StatelessWidget {
+class StorePage extends StatefulWidget {
   const StorePage({super.key});
+
+  @override
+  State<StorePage> createState() => _StorePageState();
+}
+
+class _StorePageState extends State<StorePage> {
+  String _query = '';
+
+  List<Product> get _results => storeProducts
+      .where((p) => p.name.toLowerCase().contains(_query.trim().toLowerCase()))
+      .toList();
 
   @override
   Widget build(BuildContext context) {
@@ -17,19 +28,35 @@ class StorePage extends StatelessWidget {
         child: Column(
           children: [
             _Header(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: TextField(
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  hintText: 'Search products',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  isDense: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
             Expanded(
               child: ListenableBuilder(
                 listenable: storeData,
                 builder: (context, _) => GridView.builder(
-                padding:EdgeInsets.fromLTRB(16, 24, 16, 16),
+                padding:EdgeInsets.fromLTRB(16, 16, 16, 16),
                 gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 8,
                   mainAxisSpacing: 8,
                   childAspectRatio: 0.82,
                 ),
-                itemCount: storeProducts.length,
-                itemBuilder: (_, i) => _ProductCard(product: storeProducts[i]),
+                itemCount: _results.length,
+                itemBuilder: (_, i) => _ProductCard(product: _results[i]),
               ),
               ),
             ),

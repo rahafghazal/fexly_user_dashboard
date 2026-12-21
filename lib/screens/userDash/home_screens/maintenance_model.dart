@@ -81,7 +81,7 @@ const List<MaintenanceService> automotiveServices = [
   ),
 ];
 
-class MaintenanceCategoryPage extends StatelessWidget {
+class MaintenanceCategoryPage extends StatefulWidget {
   final String title;
   final String subtitle;
   final List<MaintenanceService> services;
@@ -94,7 +94,20 @@ class MaintenanceCategoryPage extends StatelessWidget {
   });
 
   @override
+  State<MaintenanceCategoryPage> createState() =>
+      _MaintenanceCategoryPageState();
+}
+
+class _MaintenanceCategoryPageState extends State<MaintenanceCategoryPage> {
+  String _query = '';
+
+  @override
   Widget build(BuildContext context) {
+    final title = widget.title;
+    final subtitle = widget.subtitle;
+    final services = widget.services
+        .where((s) => s.title.toLowerCase().contains(_query.trim().toLowerCase()))
+        .toList();
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -129,7 +142,22 @@ class MaintenanceCategoryPage extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 25),
+              const SizedBox(height: 18),
+
+              TextField(
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  hintText: 'Search by name',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              if (services.isEmpty) const Center(child: Text('No results.')),
 
               GridView.builder(
                 shrinkWrap: true,

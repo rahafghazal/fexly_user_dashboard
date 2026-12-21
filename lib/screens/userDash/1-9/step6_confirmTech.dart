@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'step_widgets.dart';
+import 'step5_availableTech.dart' show technicianInfo;
 
 class Step7ConfirmTechnician extends StatelessWidget {
    final String service, technician;
@@ -18,7 +19,7 @@ class Step7ConfirmTechnician extends StatelessWidget {
         leading:CircleAvatar(
           child:Icon(Icons.person)),
           title:Text(technician),
-          subtitle:Text('Verified Technician · ★ 4.9')),
+          subtitle:Text('Verified Technician · ★ ${technicianInfo[technician]?.rating ?? '-'}')),
             SizedBox(height:16),
           stepCard([
             stepRow('Service',service),

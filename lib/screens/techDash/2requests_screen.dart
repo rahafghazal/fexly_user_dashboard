@@ -14,7 +14,7 @@ class RequestsScreen extends StatefulWidget {
 }
 
 class _RequestsScreenState extends State<RequestsScreen> {
-  String selectedTab = 'Active';
+  String selectedTab = 'Pending';
 
   String requestTab(Request request) {
     if (request.status == 'Cancelled') {
@@ -118,6 +118,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
           const SizedBox(height: 16),
           Row(
             children: [
+              tabButton('Pending'),
               tabButton('Active'),
               tabButton('On Hold'),
               tabButton('Completed'),

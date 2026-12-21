@@ -37,6 +37,33 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
     await FlutterPhoneDirectCaller.callNumber(phone);
   }
 
+  /// بيعرض رقم الزبون، ومنه ممكن يتصل.
+  void showCustomerPhone() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(request.customer),
+        content: SelectableText(
+          request.phone,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              callCustomer();
+            },
+            child: const Text('Call'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -134,7 +161,7 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
             ),
           ),
           OutlinedButton.icon(
-            onPressed: callCustomer,
+            onPressed: showCustomerPhone,
             icon: const Icon(Icons.call_outlined, size: 15),
             label: const Text('Contact'),
             style: OutlinedButton.styleFrom(

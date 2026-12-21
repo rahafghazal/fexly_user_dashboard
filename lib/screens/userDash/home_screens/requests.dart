@@ -74,6 +74,27 @@ class _RequestCard extends StatelessWidget {
       ? 'Amount: ${request.amount}'
       : 'Technician: ${request.technician}';
 
+  Future<void> _confirmCancel(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancel request?'),
+        content: Text('Request #${request.id} will be cancelled.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Keep'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Cancel request'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) requestsStore.cancelByUser(request);
+  }
+
   @override
   Widget build(BuildContext context) {
     final iconColor =
@@ -133,6 +154,16 @@ class _RequestCard extends StatelessWidget {
                 ),
               ),
             ),
+            if (request.canCancel)
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.cancel_outlined, size: 18),
+                  label: const Text('Cancel Request'),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.red),
+                  onPressed: () => _confirmCancel(context),
+                ),
+              ),
           ],
         ),
       ),
