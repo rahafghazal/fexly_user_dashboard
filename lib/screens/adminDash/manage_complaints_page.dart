@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:fixly_app/screens/adminDash/admin_notification.dart';
 import 'package:fixly_app/theme/adminTheme.dart';
+
+/// للإشعارات: الشكاوى اللي لسا Open.
+List<({String code, String author, String date})> openComplaints() => [
+      for (final c in _complaints)
+        if (c.status.toLowerCase() == 'open')
+          (code: c.code, author: c.author, date: c.date),
+    ];
 
 class ManageComplaintsPage extends StatefulWidget {
   const ManageComplaintsPage({super.key});
@@ -7,6 +15,36 @@ class ManageComplaintsPage extends StatefulWidget {
   @override
   State<ManageComplaintsPage> createState() => _ManageComplaintsPageState();
 }
+
+final List<_ComplaintItem> _complaints = [
+  _ComplaintItem(
+    code: 'CMP-210',
+    author: 'Rania Odeh',
+    message: 'The technician arrived two hours late without notice',
+    date: '2026-11-04',
+    status: 'Open',
+    response:
+        "We're sorry for the delay. We'll look into the issue and make sure it doesn't happen again.",
+  ),
+  _ComplaintItem(
+    code: 'CMP-209',
+    author: 'Mohammad Ahmad',
+    message: 'Was charged more than the quoted price for diagnostics.',
+    date: '2026-11-03',
+    status: 'Resolved',
+    response:
+        'We have reviewed the invoice and refunded the difference to your account.',
+  ),
+  _ComplaintItem(
+    code: 'CMP-207',
+    author: 'Hasan Tamimi',
+    message: 'The ordered air filter arrived damaged.',
+    date: '2026-10-30',
+    status: 'Under Review',
+    response:
+        'Our store team is checking the shipment and will arrange a replacement.',
+  ),
+];
 
 class _ManageComplaintsPageState extends State<ManageComplaintsPage> {
   String _selectedFilter = 'All';
@@ -18,35 +56,6 @@ class _ManageComplaintsPageState extends State<ManageComplaintsPage> {
     'In Progress',
   ];
 
-  final List<_ComplaintItem> _complaints = [
-    _ComplaintItem(
-      code: 'CMP-210',
-      author: 'Rania Odeh',
-      message: 'The technician arrived two hours late without notice',
-      date: '2026-11-04',
-      status: 'Open',
-      response:
-          "We're sorry for the delay. We'll look into the issue and make sure it doesn't happen again.",
-    ),
-    _ComplaintItem(
-      code: 'CMP-209',
-      author: 'Mohammad Ahmad',
-      message: 'Was charged more than the quoted price for diagnostics.',
-      date: '2026-11-03',
-      status: 'Resolved',
-      response:
-          'We have reviewed the invoice and refunded the difference to your account.',
-    ),
-    _ComplaintItem(
-      code: 'CMP-207',
-      author: 'Hasan Tamimi',
-      message: 'The ordered air filter arrived damaged.',
-      date: '2026-10-30',
-      status: 'Under Review',
-      response:
-          'Our store team is checking the shipment and will arrange a replacement.',
-    ),
-  ];
 
   void _showSnack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -318,6 +327,7 @@ class _ManageComplaintsPageState extends State<ManageComplaintsPage> {
 
     if (updated != null && mounted) {
       setState(() => _complaints[index] = updated);
+      adminNotifications.refresh();
       _showSnack('Response saved for ${updated.code}');
     }
   }

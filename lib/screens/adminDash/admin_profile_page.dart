@@ -1,3 +1,5 @@
+import 'package:fixly_app/screens/login_page.dart';
+import 'package:fixly_app/screens/techDash/11change_password.dart';
 import 'package:flutter/material.dart';
 import 'package:fixly_app/theme/adminTheme.dart';
 import 'package:fixly_app/screens/adminDash/homeAdmin.dart';
@@ -220,7 +222,12 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                       ),
                     ),
                     InkWell(
-                      onTap: _onLogoutPressed,
+                      onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => LoginPage(),
+            ),
+                ),
                       borderRadius: BorderRadius.circular(8),
                       child: const Padding(
                         padding: EdgeInsets.symmetric(
@@ -361,7 +368,12 @@ class _AdminProfilePageState extends State<AdminProfilePage> {
                           icon: Icons.lock_outline_rounded,
                           title: 'Change Password',
                           showDivider: true,
-                          onTap: () => _showSnack('Change Password'),
+                          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ChangePasswordScreen(),
+            ),
+                ),
                         ),
                         _ProfileActionTile(
                           icon: Icons.support_agent_rounded,

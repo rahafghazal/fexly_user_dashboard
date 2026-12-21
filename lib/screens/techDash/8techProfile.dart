@@ -1,3 +1,4 @@
+import 'package:fixly_app/screens/login_page.dart';
 import 'package:fixly_app/screens/userDash/home_screens/location_picker_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -230,7 +231,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const Spacer(),
           InkWell(
-            onTap: () => showPlaceholderMessage('Log out'),
+           onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => LoginPage(),
+            ),
+                ),
             child: Row(
               children: const [
                 Text(
@@ -467,7 +473,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (_) => RequestsScreen(requests: const []),
+              builder: (_) => RequestsScreen(requests: techRequests),
             ),
           );
         } else if (index == 2) {

@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:fixly_app/screens/companyDash/company_data.dart' show companyProfile, formatDateTime;
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/profile/profile_page.dart' show userProfile;
+import 'package:fixly_app/screens/userDash/store/products.dart';
 import 'package:fixly_app/theme/adminTheme.dart';
 import 'package:fixly_app/screens/adminDash/order_details_page.dart';
 
@@ -20,7 +24,7 @@ class _StoreOrdersPageState extends State<StoreOrdersPage> {
     'Delivered',
   ];
 
-  final List<_StoreOrderItem> _orders = const [
+  final List<_StoreOrderItem> _demoOrders = const [
     _StoreOrderItem(
       code: 'ORD-3311',
       customerName: 'Lina Khalil',
@@ -88,6 +92,38 @@ class _StoreOrdersPageState extends State<StoreOrdersPage> {
       ],
     ),
   ];
+
+  /// طلبات اليوزر من المتجر + البيانات التجريبية.
+  List<_StoreOrderItem> get _orders => [
+        for (final r in requestsStore.requests)
+          if (r.isStore) _fromUser(r),
+        ..._demoOrders,
+      ];
+
+  _StoreOrderItem _fromUser(TrackedRequest r) => _StoreOrderItem(
+        code: r.id,
+        customerName: userProfile.name,
+        storeName: companyProfile.name,
+        date: formatDateTime(r.createdAt),
+        totalPrice: r.amount,
+        status: switch (r.step) {
+          <= 1 => 'Pending',
+          2 => 'Processing',
+          3 => 'Shipped',
+          _ => 'Delivered',
+        },
+        phone: userProfile.phone,
+        deliveryAddress: r.location,
+        products: [
+          for (final p in storeData.items)
+            if (r.items[p.id] case final quantity?)
+              OrderedProductDetailItem(
+                name: p.name,
+                quantity: quantity,
+                price: '${(p.price * quantity).toStringAsFixed(2)} JOD',
+              ),
+        ],
+      );
 
   void _openOrderDetails(_StoreOrderItem order) {
     Navigator.of(context).push(

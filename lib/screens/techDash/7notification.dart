@@ -1,129 +1,54 @@
 import 'package:flutter/material.dart';
-
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
+import 'package:fixly_app/widgets/notifications_view.dart';
 import 'homeTech.dart';
 import '8techProfile.dart';
 
-class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key});
-
-  @override
-  State<NotificationsScreen> createState() {
-    return _NotificationsScreenState();
-  }
+List<AppNotification> _buildTechNotifications() {
+  return [
+    for (final r in techRequests)
+      if (r.status == 'Pending')
+        AppNotification(
+          key: 'task-${r.id}',
+          title: 'New Task Assigned',
+          subtitle: 'Task ${r.id} (${r.service}) has been assigned to you.',
+          timeLabel: r.date,
+          icon: Icons.assignment_outlined,
+          color: blue,
+        ),
+    for (final r in techRequests)
+      if (r.rating != null)
+        AppNotification(
+          key: 'rating-${r.id}-${r.rating}',
+          title: 'New Rating',
+          subtitle: 'Task ${r.id} was rated ${r.rating}/5.',
+          timeLabel: r.date,
+          icon: Icons.star_outline,
+          color: orange,
+        ),
+  ];
 }
 
-class _NotificationsScreenState extends State<NotificationsScreen> {
-  bool isRead = false;
+final NotificationCenter techNotifications =
+    NotificationCenter(_buildTechNotifications);
 
-  void markAsRead() {
-    setState(() {
-      isRead = true;
-    });
-  }
+class NotificationsScreen extends StatelessWidget {
+  const NotificationsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: background,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(12),
-          children: [
-            whiteCard(
-              const Text(
-                'Notification',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF18354F),
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: isRead ? null : markAsRead,
-                child: const Text(
-                  'mark all',
-                  style: TextStyle(color: blue, fontSize: 12),
-                ),
-              ),
-            ),
-            notificationCard(),
-          ],
-        ),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('Notification'),
       ),
-      bottomNavigationBar: bottomBar(),
+      body: NotificationList(center: techNotifications, source: requestsStore),
+      bottomNavigationBar: bottomBar(context),
     );
   }
 
-  Widget notificationCard() {
-    return whiteCard(
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 23,
-            backgroundColor: isRead
-                ? const Color(0xFFF0F2F5)
-                : const Color(0xFFD8E7FF),
-            child: Icon(
-              Icons.assignment_outlined,
-              color: isRead ? grey : blue,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'New Task Assigned',
-                        style: TextStyle(
-                          fontWeight: isRead
-                              ? FontWeight.normal
-                              : FontWeight.bold,
-                          color: const Color(0xFF18354F),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Text(
-                      '10 min ago',
-                      style: TextStyle(fontSize: 11, color: grey),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Task FIX-10457 has been assigned to you.',
-                  style: TextStyle(fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget whiteCard(Widget content) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: content,
-    );
-  }
-
-  Widget bottomBar() {
+  Widget bottomBar(BuildContext context) {
     return NavigationBar(
       backgroundColor: Colors.white,
       selectedIndex: 2,

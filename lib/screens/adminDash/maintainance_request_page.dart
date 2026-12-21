@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:fixly_app/screens/companyDash/company_data.dart' show formatDateTime;
+import 'package:fixly_app/screens/userDash/home_screens/maintenance_model.dart' show automotiveServices;
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/profile/profile_page.dart' show userProfile;
 import 'package:fixly_app/screens/adminDash/homeAdmin.dart';
 import 'package:fixly_app/theme/adminTheme.dart';
 import 'package:fixly_app/screens/adminDash/technician_verification_page.dart';
@@ -34,7 +38,7 @@ class _MaintenanceRequestsPageState extends State<MaintenanceRequestsPage> {
     'Automotive',
   ];
 
-  final List<_MaintenanceRequestItem> _requests = [
+  final List<_MaintenanceRequestItem> _demoRequests = [
     const _MaintenanceRequestItem(
       title: 'Electrical wiring repair',
       categoryLabel: 'Home Maintenance',
@@ -115,6 +119,29 @@ class _MaintenanceRequestsPageState extends State<MaintenanceRequestsPage> {
     }
   }
 
+  _MaintenanceRequestItem _fromUser(TrackedRequest r) {
+    final automotive = automotiveServices
+        .any((s) => s.title == r.service);
+    return _MaintenanceRequestItem(
+      title: r.service,
+      categoryLabel:
+          automotive ? 'Automotive Maintenance' : 'Home Maintenance',
+      categoryFilter: automotive ? 'Automotive' : 'Home',
+      service: r.service,
+      description: r.description,
+      customerName: userProfile.name,
+      date: formatDateTime(r.createdAt),
+      preferredDateTime: formatDateTime(r.createdAt),
+      estimatedPrice: '-',
+      location: r.location,
+      technicianName: r.technician,
+      status: switch (r.status) {
+        'Assigned' => 'Accepted',
+        final other => other,
+      },
+    );
+  }
+
   void _openRequestDetails(_MaintenanceRequestItem item) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -152,7 +179,12 @@ class _MaintenanceRequestsPageState extends State<MaintenanceRequestsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredRequests = _requests.where((item) {
+    final allRequests = [
+      for (final r in requestsStore.requests)
+        if (!r.isStore) _fromUser(r),
+      ..._demoRequests,
+    ];
+    final filteredRequests = allRequests.where((item) {
       final matchesStatus =
           _selectedStatus == 'All' || item.status == _selectedStatus;
       final matchesCategory = _selectedCategory == 'All' ||
@@ -392,11 +424,13 @@ class _MaintenanceRequestsPageState extends State<MaintenanceRequestsPage> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      'Technician: ${item.technicianName}',
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        color: AppThemeConstants.subtitleGrey,
+                                    Expanded(
+                                      child: Text(
+                                        'Technician: ${item.technicianName}',
+                                        style: const TextStyle(
+                                          fontSize: 10.5,
+                                          color: AppThemeConstants.subtitleGrey,
+                                        ),
                                       ),
                                     ),
                                     const Icon(
@@ -526,11 +560,13 @@ class _RequestMetaRow extends StatelessWidget {
           color: AppThemeConstants.subtitleGrey,
         ),
         const SizedBox(width: 5),
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 11,
-            color: AppThemeConstants.subtitleGrey,
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppThemeConstants.subtitleGrey,
+            ),
           ),
         ),
       ],

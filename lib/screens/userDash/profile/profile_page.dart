@@ -1,3 +1,4 @@
+import 'package:fixly_app/screens/techDash/11change_password.dart';
 import 'package:fixly_app/screens/userDash/home_screens/ai_assistant.dart';
 import 'package:fixly_app/screens/userDash/home_screens/history.dart';
 import 'package:fixly_app/screens/userDash/home_screens/home_page.dart';
@@ -262,7 +263,12 @@ class ProfilePage extends StatelessWidget {
               ListTile(
                 leading: Icon(Icons.password,color: AppColors.orange),
                 title: Text('Change password',style:TextStyle(color: AppColors.orange),),
-                onTap: () => Navigator.pop(context),
+                onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ChangePasswordScreen(),
+            ),
+                ),
               ),
               ListTile(
                 leading: Icon(Icons.error_outline,color: AppColors.orange),

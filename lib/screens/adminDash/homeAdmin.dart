@@ -7,6 +7,7 @@ import 'package:fixly_app/screens/adminDash/manage_complaints_page.dart';
 import 'package:fixly_app/screens/adminDash/store_orders_page.dart';
 import 'package:fixly_app/screens/adminDash/admin_profile_page.dart';
 import 'package:fixly_app/screens/adminDash/admin_notification.dart';
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
 
 class AdminHomePage extends StatefulWidget {
   const AdminHomePage({super.key});
@@ -181,27 +182,25 @@ class _AdminHomePageState extends State<AdminHomePage> {
                                       color: AppThemeConstants.navyBlue
                                           .withValues(alpha: 0.55),
                                     ),
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        const Icon(
-                                          Icons.notifications_none_rounded,
-                                          size: 20,
-                                          color: AppThemeConstants.backgroundWhite,
-                                        ),
-                                        Positioned(
-                                          top: 9,
-                                          right: 10,
-                                          child: Container(
-                                            width: 7,
-                                            height: 7,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Color(0xFFDC3545),
+                                    child: ListenableBuilder(
+                                      listenable: Listenable.merge(
+                                          [requestsStore, adminNotifications]),
+                                      builder: (context, _) {
+                                        final unread =
+                                            adminNotifications.unreadCount;
+                                        return Center(
+                                          child: Badge(
+                                            isLabelVisible: unread > 0,
+                                            label: Text('$unread'),
+                                            child: const Icon(
+                                              Icons.notifications_none_rounded,
+                                              size: 20,
+                                              color: AppThemeConstants
+                                                  .backgroundWhite,
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                        );
+                                      },
                                     ),
                                   ),
                                 ),

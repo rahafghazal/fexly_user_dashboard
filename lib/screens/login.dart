@@ -1,6 +1,8 @@
 import 'package:fixly_app/screens/login_page.dart';
 import 'package:fixly_app/screens/signup_page.dart';
 import 'package:flutter/material.dart';
+import 'package:fixly_app/screens/adminDash/homeAdmin.dart';
+import 'package:fixly_app/screens/techDash/homeTech.dart';
 import 'package:fixly_app/screens/companyDash/companyPage.dart';
 
 class LoginScreen extends StatefulWidget{
@@ -122,6 +124,16 @@ SizedBox(height: 100),
             onPressed: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const CompanyDashboard())),
             child: const Text('Company Dashboard'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const HomeScreen())),
+            child: const Text('Technician Dashboard'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const AdminHomePage())),
+            child: const Text('Admin Dashboard'),
           ),
 
           ],

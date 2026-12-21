@@ -3,6 +3,7 @@ import 'package:fixly_app/screens/companyDash/c_contact_page.dart';
 import 'package:fixly_app/screens/companyDash/company_data.dart';
 import 'package:fixly_app/screens/companyDash/c_widgets.dart';
 import 'package:fixly_app/screens/login.dart';
+import 'package:fixly_app/screens/techDash/11change_password.dart';
 import 'package:fixly_app/theme/adminTheme.dart';
 import 'package:flutter/material.dart';
 
@@ -123,6 +124,15 @@ class CompanyProfileTab extends StatelessWidget {
                   child: Column(
                     children: [
                       _ActionTile(
+                        icon: Icons.password,
+                        title: 'Change Password',
+                        showDivider: true,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) => const ChangePasswordScreen()),
+                        ),
+                      ),
+                      _ActionTile(
                         icon: Icons.support_agent_rounded,
                         title: 'Contact Support',
                         showDivider: true,
@@ -140,6 +150,7 @@ class CompanyProfileTab extends StatelessWidget {
                               builder: (_) => const AboutFixlyy()),
                         ),
                       ),
+                  
                     ],
                   ),
                 ),

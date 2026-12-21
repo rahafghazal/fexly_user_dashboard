@@ -5,6 +5,7 @@ import 'package:fixly_app/screens/userDash/home_screens/history.dart';
 import 'package:fixly_app/screens/userDash/home_screens/notification.dart';
 import 'package:fixly_app/screens/userDash/home_screens/requests.dart';
 import 'package:flutter/material.dart';
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
 import 'package:fixly_app/theme/theme.dart';
 import 'package:fixly_app/screens/userDash/home_screens/maintenance_model.dart';
 import 'package:flutter/rendering.dart';
@@ -39,10 +40,20 @@ class HomeHeader extends StatelessWidget {
                 ),
               );
             },
-            icon: const Icon(
-              Icons.notifications_none_rounded,
-              color: AppColors.textPrimary,
-              size: 27,
+            icon: ListenableBuilder(
+              listenable: Listenable.merge([requestsStore, userNotifications]),
+              builder: (context, _) {
+                final unread = userNotifications.unreadCount;
+                return Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(
+                    Icons.notifications_none_rounded,
+                    color: AppColors.textPrimary,
+                    size: 27,
+                  ),
+                );
+              },
             ),
           ),
         ],

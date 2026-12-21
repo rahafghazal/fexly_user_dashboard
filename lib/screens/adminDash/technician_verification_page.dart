@@ -1,9 +1,16 @@
 import 'package:fixly_app/screens/adminDash/maintainance_request_page.dart';
 import 'package:flutter/material.dart';
+import 'package:fixly_app/screens/adminDash/admin_notification.dart';
 import 'package:fixly_app/theme/adminTheme.dart';
 import 'package:fixly_app/screens/adminDash/homeAdmin.dart';
 import 'package:fixly_app/screens/adminDash/verification_details_page.dart';
 import 'package:fixly_app/screens/adminDash/admin_profile_page.dart';
+
+/// للإشعارات: أسماء الفنيين اللي طلباتهم لسا Pending.
+List<String> pendingTechnicianNames() => [
+      for (final t in _technicians)
+        if (t.status == 'Pending') t.name,
+    ];
 
 class TechnicianVerificationPage extends StatefulWidget {
   const TechnicianVerificationPage({super.key});
@@ -12,6 +19,74 @@ class TechnicianVerificationPage extends StatefulWidget {
   State<TechnicianVerificationPage> createState() =>
       _TechnicianVerificationPageState();
 }
+
+final List<_TechnicianVerificationItem> _technicians = [
+  const _TechnicianVerificationItem(
+    name: 'Omar Haddad',
+    specialtyAndSector: 'Car Mechanics.Automotive',
+    phone: '+962 79 555 1203',
+    location: 'Amman, Jordan',
+    docsCount: 3,
+    status: 'Pending',
+    documents: [
+      'National ID (Front)',
+      'National ID (Back)',
+      'Electrician License',
+    ],
+  ),
+  const _TechnicianVerificationItem(
+    name: 'Khaled Nasser',
+    specialtyAndSector: 'Car Mechanics.Automotive',
+    phone: '+962 78 412 9087',
+    location: 'Amman, Jordan',
+    docsCount: 3,
+    status: 'Pending',
+    documents: [
+      'National ID (Front)',
+      'National ID (Back)',
+      'Mechanic Certificate',
+    ],
+  ),
+  const _TechnicianVerificationItem(
+    name: 'Yousef Al-Masri',
+    specialtyAndSector: 'Plumbing.Home',
+    phone: '+962 77 300 4411',
+    location: 'Zarqa, Jordan',
+    docsCount: 3,
+    status: 'Pending',
+    documents: [
+      'National ID (Front)',
+      'National ID (Back)',
+      'Plumbing License',
+    ],
+  ),
+  const _TechnicianVerificationItem(
+    name: 'Sami Qasem',
+    specialtyAndSector: 'AC & Cooling.Home',
+    phone: '+962 79 880 2234',
+    location: 'Irbid, Jordan',
+    docsCount: 3,
+    status: 'Verified',
+    documents: [
+      'National ID (Front)',
+      'National ID (Back)',
+      'HVAC Certificate',
+    ],
+  ),
+  const _TechnicianVerificationItem(
+    name: 'Ahmad Jaber',
+    specialtyAndSector: 'Carpentry.Home',
+    phone: '+962 77 654 1190',
+    location: 'Amman, Jordan',
+    docsCount: 3,
+    status: 'Rejected',
+    documents: [
+      'National ID (Front)',
+      'National ID (Back)',
+      'Craftsman ID',
+    ],
+  ),
+];
 
 class _TechnicianVerificationPageState extends State<TechnicianVerificationPage> {
   final int _selectedNavIndex = 1;
@@ -24,73 +99,6 @@ class _TechnicianVerificationPageState extends State<TechnicianVerificationPage>
     'Rejected',
   ];
 
-  final List<_TechnicianVerificationItem> _technicians = [
-    const _TechnicianVerificationItem(
-      name: 'Omar Haddad',
-      specialtyAndSector: 'Car Mechanics.Automotive',
-      phone: '+962 79 555 1203',
-      location: 'Amman, Jordan',
-      docsCount: 3,
-      status: 'Pending',
-      documents: [
-        'National ID (Front)',
-        'National ID (Back)',
-        'Electrician License',
-      ],
-    ),
-    const _TechnicianVerificationItem(
-      name: 'Khaled Nasser',
-      specialtyAndSector: 'Car Mechanics.Automotive',
-      phone: '+962 78 412 9087',
-      location: 'Amman, Jordan',
-      docsCount: 3,
-      status: 'Pending',
-      documents: [
-        'National ID (Front)',
-        'National ID (Back)',
-        'Mechanic Certificate',
-      ],
-    ),
-    const _TechnicianVerificationItem(
-      name: 'Yousef Al-Masri',
-      specialtyAndSector: 'Plumbing.Home',
-      phone: '+962 77 300 4411',
-      location: 'Zarqa, Jordan',
-      docsCount: 3,
-      status: 'Pending',
-      documents: [
-        'National ID (Front)',
-        'National ID (Back)',
-        'Plumbing License',
-      ],
-    ),
-    const _TechnicianVerificationItem(
-      name: 'Sami Qasem',
-      specialtyAndSector: 'AC & Cooling.Home',
-      phone: '+962 79 880 2234',
-      location: 'Irbid, Jordan',
-      docsCount: 3,
-      status: 'Verified',
-      documents: [
-        'National ID (Front)',
-        'National ID (Back)',
-        'HVAC Certificate',
-      ],
-    ),
-    const _TechnicianVerificationItem(
-      name: 'Ahmad Jaber',
-      specialtyAndSector: 'Carpentry.Home',
-      phone: '+962 77 654 1190',
-      location: 'Amman, Jordan',
-      docsCount: 3,
-      status: 'Rejected',
-      documents: [
-        'National ID (Front)',
-        'National ID (Back)',
-        'Craftsman ID',
-      ],
-    ),
-  ];
 
   void _showSnack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -148,6 +156,7 @@ class _TechnicianVerificationPageState extends State<TechnicianVerificationPage>
           documents: result.documents,
         );
       });
+      adminNotifications.refresh();
       _showSnack('${result.name} marked as ${result.status}');
     }
   }

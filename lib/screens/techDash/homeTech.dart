@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-
+import 'package:fixly_app/screens/companyDash/company_data.dart' show formatDateTime;
+import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/profile/profile_page.dart' show userProfile;
 import '2requests_screen.dart';
 import '7notification.dart';
 import '8techProfile.dart';
@@ -18,7 +20,8 @@ class Request {
   String description;
   String location;
   String date;
-  String status;
+  String _status;
+  final TrackedRequest? source; // طلب اليوزر (null للبيانات التجريبية)
   String phone;
   String? statusBeforeCancellation;
   int? rating;
@@ -31,12 +34,123 @@ class Request {
     required this.description,
     required this.location,
     required this.date,
-    required this.status,
+    String status = 'Pending',
+    this.source,
     required this.phone,
     this.statusBeforeCancellation,
     this.rating,
     this.review,
-  });
+  }) : _status = status;
+
+  String get status {
+    final s = source;
+    if (s == null) return _status;
+    return s.flag ?? (s.step >= 4 ? 'Completed' : s.step == 3 ? 'Active' : 'Pending');
+  }
+
+  set status(String value) {
+    final s = source;
+    if (s == null) {
+      _status = value;
+    } else {
+      requestsStore.setTechStatus(s, value);
+    }
+  }
+}
+
+// Assigned requests are listed from newest to oldest for this demo.
+final List<Request> _techRequests = [
+  Request(
+    id: 'FIX-10457',
+    service: 'AC Maintenance',
+    customer: 'Sara Nasser',
+    description: 'The air conditioner is not cooling.',
+    location: 'Sweifieh, Amman',
+    date: 'Mon, 8 Nov, 2:00 PM',
+    status: 'Active',
+    phone: '0792141455',
+  ),
+  Request(
+    id: 'FIX-10456',
+    service: 'Electrical',
+    customer: 'Omar Al-Khatib',
+    description: 'The living room lights stopped working.',
+    location: 'Abdoun, Amman',
+    date: 'Mon, 8 Nov, 11:00 AM',
+    status: 'Active',
+    phone: '0792141455',
+  ),
+  Request(
+    id: 'FIX-10478',
+    service: 'Plumbing',
+    customer: 'Lina Haddad',
+    description: 'Kitchen sink is leaking under the cabinet and water pressure dropped in the bathroom since yesterday',
+    location: 'Khalda, Amman',
+    date: 'Sun, 7 Nov, 10:00 AM',
+    status: 'Pending',
+    phone: '0792141455',
+  ),
+  Request(
+    id: 'FIX-10490',
+    service: 'Plumbing',
+    customer: 'Sara Nasser',
+    description: 'Water heater is not heating.',
+    location: 'Sweifieh, Amman',
+    date: 'Mon, 8 Nov, 9:00 AM',
+    status: 'Pending',
+    phone: '0792141455',
+  ),
+  Request(
+    id: 'FIX-10455',
+    service: 'Plumbing',
+    customer: 'Rania Al-Masri',
+    description: 'Water heater not heating properly. Needs inspection and possible element replacement.',
+    location: 'Khalda, Amman',
+    date: 'Sat, 27 Oct, 4:00 PM',
+    status: 'Active',
+    phone: '0792141455',
+  ),
+  Request(
+    id: 'FIX-10430',
+    service: 'Plumbing',
+    customer: 'Dina Faris',
+    description: 'Fix bathroom tap.',
+    location: 'Shmeisani, Amman',
+    date: 'Thu, 4 Nov, 1:00 PM',
+    status: 'Completed',
+    phone: '0792141455',
+  ),
+  Request(
+    id: 'FIX-10441',
+    service: 'Electrical',
+    customer: 'Khaled Omar',
+    description: 'Replace damaged wiring.',
+    location: 'Marj Al-Hamam',
+    date: 'Fri, 5 Nov, 3:00 PM',
+    status: 'On Hold',
+    phone: '0792141455',
+  ),
+];
+
+/// طلبات الصيانة اللي عملها اليوزر + البيانات التجريبية.
+List<Request> get techRequests {
+  for (final r in requestsStore.requests.reversed) {
+    if (r.isStore || _techRequests.any((t) => t.id == r.id)) continue;
+    _techRequests.insert(
+      0,
+      Request(
+        id: r.id,
+        service: r.service,
+        customer: userProfile.name,
+        description: r.description,
+        location: r.location,
+        date: formatDateTime(r.createdAt),
+        phone: userProfile.phone,
+        source: r,
+      ),
+    );
+  }
+  return _techRequests;
 }
 
 class HomeScreen extends StatefulWidget {
@@ -49,81 +163,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  List<Request> get requests => techRequests;
   bool isAvailable = true;
 
-  // Assigned requests are listed from newest to oldest for this demo.
-  final List<Request> requests = [
-    Request(
-      id: 'FIX-10457',
-      service: 'AC Maintenance',
-      customer: 'Sara Nasser',
-      description: 'The air conditioner is not cooling.',
-      location: 'Sweifieh, Amman',
-      date: 'Mon, 8 Nov, 2:00 PM',
-      status: 'Active',
-      phone: '0792141455',
-    ),
-    Request(
-      id: 'FIX-10456',
-      service: 'Electrical',
-      customer: 'Omar Al-Khatib',
-      description: 'The living room lights stopped working.',
-      location: 'Abdoun, Amman',
-      date: 'Mon, 8 Nov, 11:00 AM',
-      status: 'Active',
-      phone: '0792141455',
-    ),
-    Request(
-      id: 'FIX-10478',
-      service: 'Plumbing',
-      customer: 'Lina Haddad',
-      description: 'Kitchen sink is leaking under the cabinet and water pressure dropped in the bathroom since yesterday',
-      location: 'Khalda, Amman',
-      date: 'Sun, 7 Nov, 10:00 AM',
-      status: 'Pending',
-      phone: '0792141455',
-    ),
-    Request(
-      id: 'FIX-10490',
-      service: 'Plumbing',
-      customer: 'Sara Nasser',
-      description: 'Water heater is not heating.',
-      location: 'Sweifieh, Amman',
-      date: 'Mon, 8 Nov, 9:00 AM',
-      status: 'Pending',
-      phone: '0792141455',
-    ),
-    Request(
-      id: 'FIX-10455',
-      service: 'Plumbing',
-      customer: 'Rania Al-Masri',
-      description: 'Water heater not heating properly. Needs inspection and possible element replacement.',
-      location: 'Khalda, Amman',
-      date: 'Sat, 27 Oct, 4:00 PM',
-      status: 'Active',
-      phone: '0792141455',
-    ),
-    Request(
-      id: 'FIX-10430',
-      service: 'Plumbing',
-      customer: 'Dina Faris',
-      description: 'Fix bathroom tap.',
-      location: 'Shmeisani, Amman',
-      date: 'Thu, 4 Nov, 1:00 PM',
-      status: 'Completed',
-      phone: '0792141455',
-    ),
-    Request(
-      id: 'FIX-10441',
-      service: 'Electrical',
-      customer: 'Khaled Omar',
-      description: 'Replace damaged wiring.',
-      location: 'Marj Al-Hamam',
-      date: 'Fri, 5 Nov, 3:00 PM',
-      status: 'On Hold',
-      phone: '0792141455',
-    ),
-  ];
 
   Future<void> openPage(Widget page) async {
     await Navigator.push(
@@ -240,9 +282,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.only(top: 12),
                   child: GestureDetector(
                     onTap: () => openPage(const NotificationsScreen()),
-                    child: const Icon(
+                    child: Badge(
+                      isLabelVisible: techNotifications.unreadCount > 0,
+                      label: Text('${techNotifications.unreadCount}'),
+                      child: const Icon(
                       Icons.notifications_none,
                       color: Colors.white,
+                    ),
                     ),
                   ),
                 ),

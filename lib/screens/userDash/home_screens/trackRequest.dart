@@ -16,6 +16,10 @@ class TrackedRequest {
   final Map<String, int> items; // للمتجر: id المنتج -> الكمية
   bool stockTaken = false; // انخصم المخزون لهالطلب؟
   int step; // المرحلة الحالية بالتتبع (0..4)
+  late final Map<int, DateTime> stepTimes = {step: createdAt}; // للإشعارات
+
+  String? flag; // 'On Hold' أو 'Cancelled' من الفني
+  DateTime? flagTime;
 
   TrackedRequest({
     required this.id,
@@ -33,7 +37,7 @@ class TrackedRequest {
   bool get isEmergency => kind == RequestKind.emergency;
   bool get isStore => kind == RequestKind.store;
 
-  String get status => switch (step) {
+  String get status => flag ?? switch (step) {
         <= 1 => 'Pending',
         2 => isStore ? 'Preparing' : 'Assigned',
         3 => isStore ? 'On the way' : 'In Progress',
@@ -72,9 +76,27 @@ class RequestsStore extends ChangeNotifier {
       storeData.take(r.items);
       r.stockTaken = true;
     }
-    r.step = step.clamp(1, 4);
+    final next = step.clamp(1, 4);
+    r.stepTimes.removeWhere((s, _) => s > next); // رجوع لمرحلة سابقة
+    r.stepTimes.putIfAbsent(next, DateTime.now);
+    r.step = next;
+    r.flag = null;
     notifyListeners();
     return true;
+  }
+
+  /// الفني بيغيّر حالة طلب صيانة (بتوصل لليوزر والأدمن).
+  void setTechStatus(TrackedRequest r, String status) {
+    switch (status) {
+      case 'Active':
+        setStep(r, 3);
+      case 'Completed':
+        setStep(r, 4);
+      default: // On Hold / Cancelled
+        r.flag = status;
+        r.flagTime = DateTime.now();
+        notifyListeners();
+    }
   }
 
   bool advance(TrackedRequest r) => setStep(r, r.step + 1);
