@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 const String kCurrency = 'JOD';
 
 class Product {
-  final String id, name, category;
-  final double price;
-  final IconData icon;
+  final String id;
+  // قابلة للتعديل من لوحة الشركة (Edit product)
+  String name, category;
+  double price;
+  IconData icon;
   int stock; // الكمية المتوفرة
 
   Product({
@@ -49,6 +51,9 @@ class StoreData extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// بعد ما الشركة تعدّل حقول منتج، بنخبّر كل الصفحات.
+  void refresh() => notifyListeners();
 
   void changeStock(Product p, int diff) {
     p.stock = (p.stock + diff).clamp(0, 9999);

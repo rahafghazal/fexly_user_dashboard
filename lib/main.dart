@@ -18,9 +18,9 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
       ),
       home: 
-      //const LoginScreen(),   //User
+      const LoginScreen(),   //User
       //const HomeScreen(),   //Technical
-      const AdminHomePage(),  //Admin
+      //const AdminHomePage(),  //Admin
     );
   }
 }
