@@ -1,4 +1,7 @@
 import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/profile/complaints.dart';
+import 'package:fixly_app/screens/userDash/profile/profile_page.dart'
+    show userProfile;
 import 'package:fixly_app/theme/theme.dart';
 import 'package:flutter/material.dart';
 
@@ -115,7 +118,8 @@ class RatingsPage extends StatelessWidget {
         foregroundColor: AppColors.textPrimary,
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([requestsStore, ratingsStore]),
+        listenable:
+            Listenable.merge([requestsStore, ratingsStore, complaintsStore]),
         builder: (context, _) {
           // الطلبات المنجزة اللي إلها فني (صيانة / طوارئ) — مش طلبات المتجر
           var completed = requestsStore.requests
@@ -164,6 +168,40 @@ class RatingsPage extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+Color complaintStatusColor(String status) {
+  switch (status.toLowerCase()) {
+    case 'resolved':
+      return AppColors.green;
+    case 'under review':
+      return AppColors.primary;
+    default: // Open / In Progress
+      return AppColors.orange;
+  }
+}
+
+class _ComplaintStatusChip extends StatelessWidget {
+  final String status;
+  const _ComplaintStatusChip(this.status);
+
+  @override
+  Widget build(BuildContext context) {
+    final color = complaintStatusColor(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withAlpha(28),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color),
+      ),
+      child: Text(
+        status,
+        style: TextStyle(
+            fontSize: 11, fontWeight: FontWeight.w700, color: color),
       ),
     );
   }
@@ -234,6 +272,11 @@ class _CompletedCard extends StatelessWidget {
                             const SizedBox(width: 8),
                             const Icon(Icons.flag_rounded,
                                 size: 16, color: AppColors.red),
+                            if (complaintsStore.forRequest(request.id)
+                                case final c?) ...[
+                              const SizedBox(width: 6),
+                              _ComplaintStatusChip(c.status),
+                            ],
                           ],
                         ],
                       )
@@ -296,6 +339,18 @@ class _RateTechnicianPageState extends State<RateTechnicianPage> {
   }
 
   void _send() {
+    final complaintText = [
+      _types.join(', '),
+      _complaint.text.trim(),
+    ].where((t) => t.isNotEmpty).join(' — ');
+    if (complaintText.isNotEmpty) {
+      // بتوصل للأدمن بـ Manage Complaints (حالتها Open)
+      complaintsStore.submit(
+        requestId: widget.request.id,
+        author: userProfile.name.trim(),
+        message: complaintText,
+      );
+    }
     ratingsStore.submit(
       TechnicianRating(
         requestId: widget.request.id,
@@ -435,15 +490,64 @@ class _RateTechnicianPageState extends State<RateTechnicianPage> {
             _field(_complaint, 'Tell us what went wrong'),
             const SizedBox(height: 18),
 
-            // 4) Send
-            if (_locked)
+            // 4) حالة الشكوى (الأدمن هو اللي بيغيّرها) أو Send
+            if (_locked) ...[
+              ListenableBuilder(
+                listenable: complaintsStore,
+                builder: (context, _) {
+                  final c = complaintsStore.forRequest(r.id);
+                  if (c == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _card(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.flag_rounded,
+                                  size: 18, color: AppColors.red),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Complaint #${c.code}',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary),
+                                ),
+                              ),
+                              _ComplaintStatusChip(c.status),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text('Submitted ${c.date}',
+                              style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12)),
+                          if (c.response.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            const Text('Response from Fixly',
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary)),
+                            const SizedBox(height: 4),
+                            Text(c.response,
+                                style: const TextStyle(fontSize: 13)),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
               const Center(
                 child: Text(
                   'You already rated this request.',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
-              )
-            else
+              ),
+            ] else
               ElevatedButton.icon(
                 onPressed: _stars == 0 ? null : _send,
                 icon: const Icon(Icons.send_rounded, size: 18),

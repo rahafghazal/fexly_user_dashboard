@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_phone_direct_caller/flutter_phone_direct_caller.dart';
 import 'package:fixly_app/theme/theme.dart';
+import 'package:fixly_app/screens/userDash/profile/profile_page.dart'
+    show userProfile;
+import 'package:fixly_app/screens/userDash/home_screens/emergency/emergency_store.dart';
 
 
 const String technicalCallCentreNumber = '0796999981';
@@ -8,13 +11,24 @@ const String technicalCallCentreNumber = '0796999981';
 class EmergencyContactsPage extends StatelessWidget {
   const EmergencyContactsPage({super.key});
 
-  Future<void> _callNumber(BuildContext context, String number) async {
+  Future<void> _callNumber(
+    BuildContext context,
+    String number,
+    EmergencyTarget target,
+  ) async {
     if (number.contains('X')) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please add the Technical Call Centre number first.')),
       );
       return;
     }
+    // نسجّل الطلب عشان الأدمن يشوف مين الكستمر وشو اختار
+    emergencyCallsStore.log(
+      customerName: userProfile.name.trim(),
+      customerPhone: userProfile.phone,
+      target: target,
+      number: number,
+    );
     try {
       await FlutterPhoneDirectCaller.callNumber(number);
     } catch (_) {
@@ -64,7 +78,11 @@ class EmergencyContactsPage extends StatelessWidget {
                 number: '911',
                 color: AppColors.red,
                 background: AppColors.lightPink,
-                onTap: () => _callNumber(context, '911'),
+                onTap: () => _callNumber(
+                  context,
+                  '911',
+                  EmergencyTarget.emergencyServices,
+                ),
               ),
               const SizedBox(height: 16),
               _ContactCard(
@@ -74,7 +92,11 @@ class EmergencyContactsPage extends StatelessWidget {
                 number: technicalCallCentreNumber,
                 color: AppColors.primary,
                 background: AppColors.lightBlue,
-                onTap: () => _callNumber(context, technicalCallCentreNumber),
+                onTap: () => _callNumber(
+                  context,
+                  technicalCallCentreNumber,
+                  EmergencyTarget.technicalCallCentre,
+                ),
               ),
               const Spacer(),
               const Row(

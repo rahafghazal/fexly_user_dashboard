@@ -3,7 +3,7 @@ import 'package:fixly_app/theme/adminTheme.dart';
 import 'package:fixly_app/screens/adminDash/homeAdmin.dart';
 import 'package:fixly_app/screens/adminDash/technician_verification_page.dart';
 import 'package:fixly_app/screens/adminDash/maintainance_request_page.dart';
-import 'package:fixly_app/screens/adminDash/A_emergency_request.dart';
+import 'package:fixly_app/screens/userDash/home_screens/emergency/emergency_store.dart';
 import 'package:fixly_app/screens/adminDash/admin_profile_page.dart';
 
 class EmergencyRequestsPage extends StatefulWidget {
@@ -15,51 +15,6 @@ class EmergencyRequestsPage extends StatefulWidget {
 
 class _EmergencyRequestsPageState extends State<EmergencyRequestsPage> {
   final int _selectedNavIndex = 2;
-
-  final List<_EmergencyRequestItem> _emergencyRequests = const [
-    _EmergencyRequestItem(
-      code: 'EMG-0342',
-      bannerTitle: 'Emergency automotive request',
-      status: 'In Progress',
-      issue: "Car broke down on the highway, won't start",
-      customerName: 'Faris Nimri',
-      category: 'Automotive Maintenance',
-      service: 'Roadside breakdown',
-      location: 'Airport Road, Amman',
-      date: '2026-11-05',
-      preferredDateTime: '2026-11-06',
-      estimatedPrice: '35 JOD',
-      technicianName: 'Ahmad Jaber',
-    ),
-    _EmergencyRequestItem(
-      code: 'EMG-0341',
-      bannerTitle: 'Emergency automotive request',
-      status: 'In Progress',
-      issue: 'Flat tire at night, no spare available',
-      customerName: 'Noor Azzam',
-      category: 'Automotive Maintenance',
-      service: 'Tire replacement',
-      location: 'Dead Sea Highway',
-      date: '2026-11-05',
-      preferredDateTime: '2026-11-05',
-      estimatedPrice: '25 JOD',
-      technicianName: 'Ahmad Ahmad',
-    ),
-    _EmergencyRequestItem(
-      code: 'EMG-0339',
-      bannerTitle: 'Emergency automotive request',
-      status: 'Pending',
-      issue: 'Battery dead in a parking lot',
-      customerName: 'Tariq Habash',
-      category: 'Automotive Maintenance',
-      service: 'Jump start / Battery check',
-      location: 'Mecca Street, Amman',
-      date: '2026-11-04',
-      preferredDateTime: '2026-11-04',
-      estimatedPrice: '20 JOD',
-      technicianName: 'Ahmad Jaber',
-    ),
-  ];
 
   void _onNavSelected(int index) {
     if (index == 0) {
@@ -88,24 +43,89 @@ class _EmergencyRequestsPageState extends State<EmergencyRequestsPage> {
     }
   }
 
-  void _openRequestDetails(_EmergencyRequestItem item) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => EmergencyRequestDetailsPage(
-          request: EmergencyRequestDetailData(
-            code: item.code,
-            bannerTitle: item.bannerTitle,
-            status: item.status,
-            issueDescription: item.issue,
-            customerName: item.customerName,
-            category: item.category,
-            service: item.service,
-            technicianName: item.technicianName,
-            preferredDateTime: item.preferredDateTime,
-            estimatedPrice: item.estimatedPrice,
-            location: item.location,
-          ),
+  String _two(int n) => n.toString().padLeft(2, '0');
+
+  String _formatTime(DateTime d) =>
+      '${d.year}-${_two(d.month)}-${_two(d.day)}  ${_two(d.hour)}:${_two(d.minute)}';
+
+  Widget _buildCard(EmergencyCall call) {
+    final is911 = call.target == EmergencyTarget.emergencyServices;
+    final accent =
+        is911 ? const Color(0xFFE04848) : AppThemeConstants.royalBlue;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppThemeConstants.backgroundWhite,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: const Color(0xFFE04848).withValues(alpha: 0.55),
+          width: 1,
         ),
+        boxShadow: const [
+          BoxShadow(
+            color: AppThemeConstants.shadowColor,
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            call.id,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              color: AppThemeConstants.navyBlue,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _EmergencyMetaRow(
+            icon: Icons.person_pin_outlined,
+            text: call.customerName,
+          ),
+          const SizedBox(height: 4),
+          _EmergencyMetaRow(
+            icon: Icons.phone_outlined,
+            text: call.customerPhone,
+          ),
+          const SizedBox(height: 4),
+          _EmergencyMetaRow(
+            icon: Icons.access_time_rounded,
+            text: _formatTime(call.createdAt),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  is911
+                      ? Icons.local_police_rounded
+                      : Icons.support_agent_rounded,
+                  size: 20,
+                  color: accent,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${call.target.requestLabel} · ${call.number}',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: accent,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -156,104 +176,45 @@ class _EmergencyRequestsPageState extends State<EmergencyRequestsPage> {
             ),
           ),
 
-          // قائمة طلبات الطوارئ
+          // قائمة طلبات الطوارئ (اسم الكستمر + شو اختار)
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                AppThemeConstants.horizontalPadding,
-                16,
-                AppThemeConstants.horizontalPadding,
-                22,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _emergencyRequests.map((item) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                      decoration: BoxDecoration(
-                        color: AppThemeConstants.backgroundWhite,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: const Color(0xFFE04848).withValues(alpha: 0.55),
-                          width: 1,
+            child: ListenableBuilder(
+              listenable: emergencyCallsStore,
+              builder: (context, _) {
+                final calls = emergencyCallsStore.calls;
+                if (calls.isEmpty) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'No emergency requests yet.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppThemeConstants.subtitleGrey,
                         ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: AppThemeConstants.shadowColor,
-                            blurRadius: 8,
-                            offset: Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            item.code,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                              color: AppThemeConstants.navyBlue,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            item.issue,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
-                              color: AppThemeConstants.navyBlue,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          _EmergencyMetaRow(
-                            icon: Icons.person_pin_outlined,
-                            text: item.customerName,
-                          ),
-                          const SizedBox(height: 4),
-                          _EmergencyMetaRow(
-                            icon: Icons.location_on_outlined,
-                            text: item.location,
-                          ),
-                          const SizedBox(height: 4),
-                          _EmergencyMetaRow(
-                            icon: Icons.calendar_today_outlined,
-                            text: item.date,
-                          ),
-                          const SizedBox(height: 4),
-                          _EmergencyMetaRow(
-                            icon: Icons.build_outlined,
-                            text: item.technicianName,
-                          ),
-                          const SizedBox(height: 14),
-                          SizedBox(
-                            height: 36,
-                            child: TextButton(
-                              onPressed: () => _openRequestDetails(item),
-                              style: TextButton.styleFrom(
-                                backgroundColor: const Color(0xFFF9DADA),
-                                foregroundColor: const Color(0xFFE04848),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              child: const Text(
-                                'view deatails',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
                     ),
                   );
-                }).toList(),
-              ),
+                }
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppThemeConstants.horizontalPadding,
+                    16,
+                    AppThemeConstants.horizontalPadding,
+                    22,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final call in calls)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: _buildCard(call),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
 
@@ -335,34 +296,4 @@ class _EmergencyMetaRow extends StatelessWidget {
       ],
     );
   }
-}
-
-class _EmergencyRequestItem {
-  final String code;
-  final String bannerTitle;
-  final String status;
-  final String issue;
-  final String customerName;
-  final String category;
-  final String service;
-  final String location;
-  final String date;
-  final String preferredDateTime;
-  final String estimatedPrice;
-  final String technicianName;
-
-  const _EmergencyRequestItem({
-    required this.code,
-    required this.bannerTitle,
-    required this.status,
-    required this.issue,
-    required this.customerName,
-    required this.category,
-    required this.service,
-    required this.location,
-    required this.date,
-    required this.preferredDateTime,
-    required this.estimatedPrice,
-    required this.technicianName,
-  });
 }

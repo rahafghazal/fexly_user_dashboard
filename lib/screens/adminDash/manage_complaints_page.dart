@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:fixly_app/screens/adminDash/admin_notification.dart';
 import 'package:fixly_app/theme/adminTheme.dart';
+import 'package:fixly_app/screens/userDash/profile/complaints.dart';
 
 /// للإشعارات: الشكاوى اللي لسا Open.
 List<({String code, String author, String date})> openComplaints() => [
-      for (final c in _complaints)
+      for (final c in complaintsStore.complaints)
         if (c.status.toLowerCase() == 'open')
           (code: c.code, author: c.author, date: c.date),
     ];
@@ -16,38 +17,25 @@ class ManageComplaintsPage extends StatefulWidget {
   State<ManageComplaintsPage> createState() => _ManageComplaintsPageState();
 }
 
-final List<_ComplaintItem> _complaints = [
-  _ComplaintItem(
-    code: 'CMP-210',
-    author: 'Rania Odeh',
-    message: 'The technician arrived two hours late without notice',
-    date: '2026-11-04',
-    status: 'Open',
-    response:
-        "We're sorry for the delay. We'll look into the issue and make sure it doesn't happen again.",
-  ),
-  _ComplaintItem(
-    code: 'CMP-209',
-    author: 'Mohammad Ahmad',
-    message: 'Was charged more than the quoted price for diagnostics.',
-    date: '2026-11-03',
-    status: 'Resolved',
-    response:
-        'We have reviewed the invoice and refunded the difference to your account.',
-  ),
-  _ComplaintItem(
-    code: 'CMP-207',
-    author: 'Hasan Tamimi',
-    message: 'The ordered air filter arrived damaged.',
-    date: '2026-10-30',
-    status: 'Under Review',
-    response:
-        'Our store team is checking the shipment and will arrange a replacement.',
-  ),
-];
-
 class _ManageComplaintsPageState extends State<ManageComplaintsPage> {
   String _selectedFilter = 'All';
+
+  @override
+  void initState() {
+    super.initState();
+    complaintsStore.addListener(_onStoreChanged);
+  }
+
+  @override
+  void dispose() {
+    complaintsStore.removeListener(_onStoreChanged);
+    super.dispose();
+  }
+
+  void _onStoreChanged() {
+    if (mounted) setState(() {});
+    adminNotifications.refresh();
+  }
 
   static const List<String> _filters = [
     'All',
@@ -94,18 +82,17 @@ class _ManageComplaintsPageState extends State<ManageComplaintsPage> {
     }
   }
 
-  Future<void> _openComplaintSheet(int index) async {
-    final complaint = _complaints[index];
+  Future<void> _openComplaintSheet(Complaint complaint) async {
     String selectedStatus = complaint.status.toLowerCase();
     final responseController = TextEditingController(text: complaint.response);
 
     const statusOptions = [
-      ('open', 'open'),
+      ('open', 'Open'),
       ('under review', 'Under Review'),
       ('resolved', 'Resolved'),
     ];
 
-    final updated = await showModalBottomSheet<_ComplaintItem>(
+    final updated = await showModalBottomSheet<Complaint>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -326,20 +313,20 @@ class _ManageComplaintsPageState extends State<ManageComplaintsPage> {
     responseController.dispose();
 
     if (updated != null && mounted) {
-      setState(() => _complaints[index] = updated);
-      adminNotifications.refresh();
+      complaintsStore.update(
+        updated.code,
+        status: updated.status,
+        response: updated.response,
+      );
       _showSnack('Response saved for ${updated.code}');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final indexedComplaints = List.generate(
-      _complaints.length,
-      (index) => MapEntry(index, _complaints[index]),
-    ).where((entry) {
+    final filteredComplaints = complaintsStore.complaints.where((c) {
       if (_selectedFilter == 'All') return true;
-      return entry.value.status == _selectedFilter;
+      return c.status == _selectedFilter;
     }).toList();
 
     return Scaffold(
@@ -441,7 +428,7 @@ class _ManageComplaintsPageState extends State<ManageComplaintsPage> {
                   const SizedBox(height: 16),
 
                   // بطاقات الشكاوى
-                  if (indexedComplaints.isEmpty)
+                  if (filteredComplaints.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
@@ -459,14 +446,12 @@ class _ManageComplaintsPageState extends State<ManageComplaintsPage> {
                       ),
                     )
                   else
-                    ...indexedComplaints.map((entry) {
-                      final originalIndex = entry.key;
-                      final item = entry.value;
+                    ...filteredComplaints.map((item) {
                       final badgeColor = _statusColor(item.status);
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 14),
                         child: InkWell(
-                          onTap: () => _openComplaintSheet(originalIndex),
+                          onTap: () => _openComplaintSheet(item),
                           borderRadius: BorderRadius.circular(14),
                           child: Container(
                             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -576,42 +561,6 @@ class _ManageComplaintsPageState extends State<ManageComplaintsPage> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ComplaintItem {
-  final String code;
-  final String author;
-  final String message;
-  final String date;
-  final String status;
-  final String response;
-
-  const _ComplaintItem({
-    required this.code,
-    required this.author,
-    required this.message,
-    required this.date,
-    required this.status,
-    required this.response,
-  });
-
-  _ComplaintItem copyWith({
-    String? code,
-    String? author,
-    String? message,
-    String? date,
-    String? status,
-    String? response,
-  }) {
-    return _ComplaintItem(
-      code: code ?? this.code,
-      author: author ?? this.author,
-      message: message ?? this.message,
-      date: date ?? this.date,
-      status: status ?? this.status,
-      response: response ?? this.response,
     );
   }
 }

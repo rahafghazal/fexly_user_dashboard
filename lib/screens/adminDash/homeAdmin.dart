@@ -8,6 +8,8 @@ import 'package:fixly_app/screens/adminDash/store_orders_page.dart';
 import 'package:fixly_app/screens/adminDash/admin_profile_page.dart';
 import 'package:fixly_app/screens/adminDash/admin_notification.dart';
 import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/home_screens/emergency/emergency_store.dart';
+import 'package:fixly_app/screens/userDash/profile/complaints.dart';
 
 class AdminHomePage extends StatefulWidget {
   const AdminHomePage({super.key});
@@ -184,7 +186,7 @@ class _AdminHomePageState extends State<AdminHomePage> {
                                     ),
                                     child: ListenableBuilder(
                                       listenable: Listenable.merge(
-                                          [requestsStore, adminNotifications]),
+                                          [requestsStore, complaintsStore, adminNotifications]),
                                       builder: (context, _) {
                                         final unread =
                                             adminNotifications.unreadCount;
@@ -300,30 +302,38 @@ class _AdminHomePageState extends State<AdminHomePage> {
                             ),
                           ],
                         ),
-                        child: const Row(
-                          children: [
-                            Icon(
-                              Icons.campaign_outlined,
-                              size: 22,
-                              color: AppThemeConstants.backgroundWhite,
-                            ),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                '2 action emergency request',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                        child: ListenableBuilder(
+                          listenable: emergencyCallsStore,
+                          builder: (context, _) {
+                            final n = emergencyCallsStore.count;
+                            return Row(
+                              children: [
+                                const Icon(
+                                  Icons.campaign_outlined,
+                                  size: 22,
                                   color: AppThemeConstants.backgroundWhite,
                                 ),
-                              ),
-                            ),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 22,
-                              color: AppThemeConstants.backgroundWhite,
-                            ),
-                          ],
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    n == 0
+                                        ? 'No emergency requests'
+                                        : '$n emergency request${n == 1 ? '' : 's'}',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppThemeConstants.backgroundWhite,
+                                    ),
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 22,
+                                  color: AppThemeConstants.backgroundWhite,
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ),

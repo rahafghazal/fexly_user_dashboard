@@ -5,6 +5,7 @@ import 'package:fixly_app/screens/adminDash/manage_complaints_page.dart';
 import 'package:fixly_app/screens/adminDash/technician_verification_page.dart';
 import 'package:fixly_app/screens/companyDash/company_data.dart' show timeAgo;
 import 'package:fixly_app/screens/userDash/home_screens/trackRequest.dart';
+import 'package:fixly_app/screens/userDash/profile/complaints.dart';
 
 List<AppNotification> _buildAdminNotifications() {
   return [
@@ -113,7 +114,7 @@ class AdminNotificationsPage extends StatelessWidget {
           Expanded(
             child: NotificationList(
               center: adminNotifications,
-              source: requestsStore,
+              source: Listenable.merge([requestsStore, complaintsStore]),
             ),
           ),
         ],
