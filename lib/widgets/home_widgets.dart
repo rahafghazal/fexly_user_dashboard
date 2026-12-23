@@ -23,7 +23,7 @@ class HomeHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const Text(
-            'Flexy',
+            'Fixly',
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 37,
@@ -232,7 +232,7 @@ class AssistantBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Meet Flexy AI Assistant',
+                    'Meet Fixly AI Assistant',
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
